@@ -121,7 +121,7 @@ function buildCharts() {
       },
       scales: {
         x: { min: 95, max: 141, title: { display: true, text: "Bujur timur" },
-             ticks: { stepSize: 10, callback: (v) => `${v}° BT` } },
+             ticks: { stepSize: window.innerWidth < 640 ? 20 : 10, callback: (v) => (window.innerWidth < 640 && v < 100 ? "" : `${v}° BT`) } },
         y: { min: -12, max: 7, title: { display: true, text: "Lintang" },
              ticks: { stepSize: 5, callback: (v) => (v === 0 ? "0°" : `${Math.abs(v)}° ${v < 0 ? "LS" : "LU"}`) } },
       },

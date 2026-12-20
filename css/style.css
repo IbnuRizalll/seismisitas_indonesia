@@ -358,25 +358,48 @@ td.mag--strong { color: var(--red); }
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 920px) {
+/* tablet, termasuk iPad potret dan lanskap */
+@media (max-width: 1024px) {
+  .controls { gap: 10px 24px; padding: 10px 0 8px; }
+  .figure-value { font-size: 34px; }
+  .chart-box--map { height: 440px; }
+}
+@media (max-width: 860px) {
   .grid-unequal { grid-template-columns: 1fr; }
-  .figures { grid-template-columns: 1fr 1fr; }
-  .figure:nth-child(3) { border-left: none; padding-left: 0; }
-  .figure:nth-child(n+3) { border-top: 1px solid var(--rule); }
   .findings { columns: 1; }
-  .chart-box--map { height: 400px; }
   .control-block--status { margin-left: 0; text-align: left; }
   .chips { justify-content: flex-start; }
 }
+@media (max-width: 700px) {
+  .figures { grid-template-columns: 1fr 1fr; }
+  .figure:nth-child(3) { border-left: none; padding-left: 0; }
+  .figure:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+/* smartphone: bar filter dibuat ringkas supaya tidak memakan layar */
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
   .chart-box { height: 300px; }
   .chart-box--wide { height: 300px; }
   .chart-box--map { height: 320px; }
-  .segmented button { padding: 7px 9px; font-size: 12.5px; }
-  .control-block--slider { flex-basis: 100%; }
+  .controls { gap: 8px 14px; padding: 8px 0 6px; }
+  .control-label { display: none; }
+  .control-block--slider .control-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+  .segmented { display: flex; width: 100%; }
+  .segmented button { flex: 1; padding: 8px 4px; font-size: 13px; }
+  .control-block { flex-basis: 100%; }
+  .control-block--status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .readout { display: none; }
+  .sticky-summary { font-size: 12.5px; gap: 2px 14px; padding-top: 5px; }
   .figure { padding-right: 12px; }
   .figure + .figure { padding-left: 14px; }
+  .figure-value { font-size: 30px; }
+  .section { padding: 26px 0 6px; }
+  h2 { font-size: 23px; }
 }
 
 /* ringkasan hasil filter, ikut menempel supaya hasil klik di bawah tetap terlihat */
