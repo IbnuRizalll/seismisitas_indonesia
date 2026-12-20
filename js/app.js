@@ -16,7 +16,7 @@ const COLORS = {
 const DEPTH_LABELS = ["Dangkal (< 60 km)", "Menengah (60–300 km)", "Dalam (> 300 km)"];
 const DEPTH_COLORS = [COLORS.red, COLORS.orange, COLORS.blue];
 
-Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
+Chart.defaults.font.family = "'Open Sans', Arial, sans-serif";
 Chart.defaults.font.size = 12.5;
 Chart.defaults.color = COLORS.muted;
 Chart.defaults.borderColor = COLORS.grid;
