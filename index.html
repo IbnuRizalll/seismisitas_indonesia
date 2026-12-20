@@ -4,128 +4,136 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard Gempa Bumi Indonesia 2021–2025</title>
-<meta name="description" content="Dashboard visualisasi 3.691 kejadian gempa bumi magnitudo 4,5 ke atas di Indonesia periode 2021–2025 berdasarkan data terbuka USGS.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Dashboard visualisasi 3.691 kejadian gempa bumi magnitudo 4,5 ke atas di Indonesia periode 2021–2025 berdasarkan data terbuka USGS, lengkap dengan peta episenter.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<header class="site-header">
-  <div class="wrap">
-    <div class="header-top">
-      <div class="header-title">
-        <h1>Gempa Bumi Indonesia</h1>
-        <p class="subtitle">3.691 kejadian magnitudo 4,5 ke atas, 1 Januari 2021 – 20 Desember 2025</p>
-      </div>
-      <div class="header-meta">
-        <p><strong>Ibnu Rizal Mutaqim</strong> · 2311102067</p>
-        <p>Visualisasi Data (CAK4XBB3)</p>
-        <p>Sumber data: USGS Earthquake Catalog</p>
-      </div>
-    </div>
-    <canvas id="sparkline" height="44" aria-hidden="true"></canvas>
-    <p class="sparkline-caption">Garis di atas adalah jumlah kejadian per bulan selama 60 bulan, dari data yang sama dengan grafik tren di bawah.</p>
-  </div>
-</header>
+<div class="wrap">
 
-<main class="wrap">
+  <header class="masthead">
+    <div class="masthead-line">
+      <span>Visualisasi Data · CAK4XBB3 · Telkom University Purwokerto</span>
+      <span>Data per 20 Desember 2025</span>
+    </div>
+    <h1>Gempa Bumi Indonesia</h1>
+    <p class="lede">Dalam lima tahun terakhir katalog USGS mencatat <strong>3.691 gempa magnitudo 4,5 ke atas</strong> di wilayah Indonesia, rata-rata 61,5 kejadian per bulan. Indonesia timur adalah pusatnya: Maluku dan Laut Banda bersama-sama menyumbang 41,2% dari seluruh kejadian, sementara Kalimantan hanya mengalami 6 kejadian. Dashboard ini memetakan dan membedah pola tersebut.</p>
+    <div class="byline">
+      <span><strong>Ibnu Rizal Mutaqim</strong> · 2311102067</span>
+      <span>Sumber data: USGS Earthquake Catalog (data terbuka)</span>
+      <span>Periode: 1 Januari 2021 – 20 Desember 2025</span>
+    </div>
+  </header>
 
-  <section class="filter-bar" aria-label="Filter data">
-    <div class="filter-group">
-      <label for="filter-year">Tahun</label>
-      <select id="filter-year">
-        <option value="all">Semua tahun</option>
-        <option value="2021">2021</option>
-        <option value="2022">2022</option>
-        <option value="2023">2023</option>
-        <option value="2024">2024</option>
-        <option value="2025">2025</option>
-      </select>
+  <section class="controls" aria-label="Filter data">
+    <div class="control-block">
+      <span class="control-label" id="label-year">Tahun</span>
+      <div class="segmented" role="group" aria-labelledby="label-year" id="year-buttons">
+        <button type="button" data-year="all" class="active">Semua</button>
+        <button type="button" data-year="2021">2021</button>
+        <button type="button" data-year="2022">2022</button>
+        <button type="button" data-year="2023">2023</button>
+        <button type="button" data-year="2024">2024</button>
+        <button type="button" data-year="2025">2025</button>
+      </div>
     </div>
-    <div class="filter-group">
-      <label for="filter-mag">Magnitudo minimum</label>
-      <select id="filter-mag">
-        <option value="4.5">M 4,5 ke atas</option>
-        <option value="5.0">M 5,0 ke atas</option>
-        <option value="5.5">M 5,5 ke atas</option>
-        <option value="6.0">M 6,0 ke atas</option>
-      </select>
+    <div class="control-block control-block--slider">
+      <label class="control-label" for="mag-slider">Magnitudo minimum <output id="mag-output">M ≥ 4,5</output></label>
+      <input type="range" id="mag-slider" min="4.5" max="6.5" step="0.1" value="4.5">
     </div>
-    <p class="filter-readout" id="filter-readout">Memuat data…</p>
+    <div class="control-block control-block--status">
+      <p class="readout" id="filter-readout">Memuat data…</p>
+      <div class="chips" id="active-chips"></div>
+    </div>
   </section>
 
-  <section class="kpi-grid" aria-label="Ringkasan angka">
-    <article class="kpi">
-      <p class="kpi-label">Total kejadian</p>
-      <p class="kpi-value" id="kpi-total">–</p>
-      <p class="kpi-note" id="kpi-total-note">rata-rata 61,5 kejadian per bulan</p>
-    </article>
-    <article class="kpi">
-      <p class="kpi-label">Magnitudo terbesar</p>
-      <p class="kpi-value kpi-value--alert" id="kpi-max">–</p>
-      <p class="kpi-note" id="kpi-max-note">–</p>
-    </article>
-    <article class="kpi">
-      <p class="kpi-label">Gempa kuat (M 6,0 ke atas)</p>
-      <p class="kpi-value" id="kpi-strong">–</p>
-      <p class="kpi-note" id="kpi-strong-note">–</p>
-    </article>
-    <article class="kpi">
-      <p class="kpi-label">Gempa dangkal (&lt; 60 km)</p>
-      <p class="kpi-value" id="kpi-shallow">–</p>
-      <p class="kpi-note" id="kpi-shallow-note">–</p>
-    </article>
+  <section class="figures" aria-label="Ringkasan angka">
+    <div class="figure">
+      <p class="figure-value" id="kpi-total">–</p>
+      <p class="figure-label">Total kejadian</p>
+      <p class="figure-note" id="kpi-total-note">rata-rata 61,5 per bulan</p>
+    </div>
+    <div class="figure">
+      <p class="figure-value figure-value--red" id="kpi-max">–</p>
+      <p class="figure-label">Magnitudo terbesar</p>
+      <p class="figure-note" id="kpi-max-note">–</p>
+    </div>
+    <div class="figure">
+      <p class="figure-value" id="kpi-strong">–</p>
+      <p class="figure-label">Gempa kuat M ≥ 6,0</p>
+      <p class="figure-note" id="kpi-strong-note">–</p>
+    </div>
+    <div class="figure">
+      <p class="figure-value" id="kpi-shallow">–</p>
+      <p class="figure-label">Gempa dangkal &lt; 60 km</p>
+      <p class="figure-note" id="kpi-shallow-note">–</p>
+    </div>
   </section>
 
-  <section class="card">
-    <div class="card-head">
+  <section class="section" id="section-map">
+    <div class="section-head">
+      <span class="section-index">01</span>
+      <h2>Peta Episenter</h2>
+    </div>
+    <p class="section-intro">Setiap titik adalah satu kejadian gempa. Ukuran titik mengikuti magnitudo dan warnanya mengikuti kategori kedalaman. Pola titiknya sendiri menggambar busur kepulauan Indonesia, dari zona subduksi di selatan Jawa sampai Laut Banda. Arahkan kursor atau sentuh titik untuk melihat rinciannya.</p>
+    <div class="chart-box chart-box--map">
+      <canvas id="chart-map"></canvas>
+    </div>
+    <p class="caption">Garis pantai dari Natural Earth skala 1:110 juta, disederhanakan. Titik di luar garis pantai adalah gempa yang berpusat di laut. Warna: <span class="dot dot--red"></span>dangkal (&lt; 60 km) <span class="dot dot--orange"></span>menengah (60–300 km) <span class="dot dot--blue"></span>dalam (&gt; 300 km).</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="section-index">02</span>
       <h2>Tren Jumlah Gempa per Bulan</h2>
-      <p>Line chart jumlah kejadian tiap bulan, dengan magnitudo terbesar pada bulan yang sama sebagai garis kedua. Lonjakan Januari 2023 (156 kejadian) adalah rangkaian gempa susulan setelah M7,6 di Pulau Pulau Tanimbar.</p>
     </div>
+    <p class="section-intro">Line chart jumlah kejadian tiap bulan, dengan magnitudo terbesar pada bulan yang sama sebagai garis kedua. Lonjakan Januari 2023 (156 kejadian) adalah rangkaian gempa susulan setelah M7,6 di Pulau Pulau Tanimbar.</p>
     <div class="chart-box chart-box--wide">
       <canvas id="chart-trend"></canvas>
     </div>
   </section>
 
-  <div class="grid-2">
-    <section class="card">
-      <div class="card-head">
+  <div class="grid-unequal">
+    <section class="section">
+      <div class="section-head">
+        <span class="section-index">03</span>
         <h2>Jumlah Gempa per Wilayah</h2>
-        <p>Bar chart perbandingan antarwilayah. Wilayah ditentukan dari koordinat episenter. Maluku dan Laut Banda bersama-sama menyumbang 41,2% seluruh kejadian.</p>
       </div>
+      <p class="section-intro">Bar chart perbandingan antarwilayah, ditentukan dari koordinat episenter. <em>Klik batang untuk memfilter seluruh dashboard ke wilayah itu.</em></p>
       <div class="chart-box">
         <canvas id="chart-region"></canvas>
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Komposisi Kedalaman Gempa</h2>
-        <p>Pie chart proporsi kategori kedalaman mengikuti pengelompokan BMKG: dangkal di bawah 60 km, menengah 60–300 km, dan dalam di atas 300 km.</p>
+    <section class="section">
+      <div class="section-head">
+        <span class="section-index">04</span>
+        <h2>Komposisi Kedalaman</h2>
       </div>
+      <p class="section-intro">Pie chart proporsi kategori kedalaman menurut pengelompokan BMKG. <em>Klik irisan untuk memfilter berdasarkan kedalaman.</em></p>
       <div class="chart-box">
         <canvas id="chart-depth"></canvas>
       </div>
     </section>
   </div>
 
-  <section class="card">
-    <div class="card-head">
+  <section class="section">
+    <div class="section-head">
+      <span class="section-index">05</span>
       <h2>Kedalaman terhadap Magnitudo</h2>
-      <p>Setiap titik adalah satu kejadian. Sumbu kedalaman dibalik agar gempa dangkal berada di atas, seperti penampang bawah permukaan. Warna titik mengikuti kategori kedalaman yang sama dengan pie chart.</p>
     </div>
+    <p class="section-intro">Setiap titik adalah satu kejadian dan ukurannya mengikuti magnitudo. Sumbu kedalaman dibalik agar gempa dangkal berada di atas, seperti penampang bawah permukaan. Gempa terkuat periode ini, M7,6 di Tanimbar, berada di kedalaman menengah 105 km.</p>
     <div class="chart-box chart-box--wide">
       <canvas id="chart-scatter"></canvas>
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-head">
+  <section class="section">
+    <div class="section-head">
+      <span class="section-index">06</span>
       <h2>Sepuluh Gempa Terbesar</h2>
-      <p id="table-note">Diurutkan dari magnitudo terbesar pada filter yang sedang aktif. Nama lokasi mengikuti penamaan katalog USGS.</p>
     </div>
+    <p class="section-intro">Diurutkan dari magnitudo terbesar pada filter yang sedang aktif. Nama lokasi mengikuti penamaan katalog USGS. <em>Klik baris untuk menyorot episenternya di peta.</em></p>
     <div class="table-scroll">
       <table id="table-top">
         <thead>
@@ -143,28 +151,27 @@
     </div>
   </section>
 
-  <section class="card insight">
-    <div class="card-head">
+  <section class="section">
+    <div class="section-head">
+      <span class="section-index">07</span>
       <h2>Temuan dari Data</h2>
-      <p>Ringkasan berikut dihitung dari seluruh dataset 2021–2025 tanpa filter.</p>
     </div>
-    <ul>
-      <li><strong>Indonesia timur adalah pusat aktivitasnya.</strong> Maluku mencatat 852 kejadian dan Laut Banda 668 kejadian, bersama 41,2% dari total 3.691. Sebagai pembanding, Kalimantan hanya mengalami 6 kejadian M4,5 ke atas dalam lima tahun, dan Jawa 295 kejadian.</li>
-      <li><strong>2023 adalah tahun tersibuk sekaligus terkuat.</strong> Ada 841 kejadian sepanjang 2023, termasuk tujuh gempa M7,0 ke atas dalam lima tahun ini yang lima di antaranya terjadi pada 2023. Januari 2023 sendiri mencatat 156 kejadian, sekitar 2,5 kali rata-rata bulanan, karena rangkaian susulan M7,6 Tanimbar (9 Januari) dan M7,0 di barat laut Tobelo (18 Januari).</li>
-      <li><strong>Mayoritas gempa bersifat dangkal.</strong> Sebanyak 2.524 kejadian (68,4%) berkedalaman di bawah 60 km. Gempa dalam di atas 300 km hanya 81 kejadian (2,2%), tetapi di antaranya ada yang sangat kuat, seperti M7,1 di utara Gili Air pada 28 Agustus 2023 di kedalaman 500 km.</li>
-      <li><strong>Gempa besar tetap jarang.</strong> Hanya 62 kejadian (1,7%) mencapai M6,0 ke atas. Tahun 2024 adalah satu-satunya tahun tanpa gempa M6,5 ke atas; yang terbesar tahun itu M6,4 di utara Paciran, Jawa Timur, pada 22 Maret 2024.</li>
-      <li><strong>Sepuluh kejadian bertanda potensi tsunami</strong> menurut penanda katalog USGS, termasuk M7,3 di Laut Flores pada 14 Desember 2021 yang berkedalaman hanya 14 km.</li>
-    </ul>
+    <div class="findings">
+      <p><strong>Indonesia timur adalah pusat aktivitasnya.</strong> Maluku mencatat 852 kejadian dan Laut Banda 668 kejadian, bersama 41,2% dari total 3.691. Sebagai pembanding, Kalimantan hanya mengalami 6 kejadian M4,5 ke atas dalam lima tahun, dan Jawa 295 kejadian.</p>
+      <p><strong>2023 adalah tahun tersibuk sekaligus terkuat.</strong> Ada 841 kejadian sepanjang 2023. Dari tujuh gempa M7,0 ke atas dalam lima tahun ini, lima di antaranya terjadi pada 2023. Januari 2023 sendiri mencatat 156 kejadian, sekitar 2,5 kali rata-rata bulanan, karena rangkaian susulan M7,6 Tanimbar (9 Januari) dan M7,0 di barat laut Tobelo (18 Januari).</p>
+      <p><strong>Mayoritas gempa bersifat dangkal.</strong> Sebanyak 2.524 kejadian (68,4%) berkedalaman di bawah 60 km. Gempa dalam di atas 300 km hanya 81 kejadian (2,2%), tetapi di antaranya ada yang sangat kuat, seperti M7,1 di utara Gili Air pada 28 Agustus 2023 di kedalaman 500 km.</p>
+      <p><strong>Gempa besar tetap jarang.</strong> Hanya 62 kejadian (1,7%) mencapai M6,0 ke atas. Tahun 2024 adalah satu-satunya tahun tanpa gempa M6,5 ke atas; yang terbesar tahun itu M6,4 di utara Paciran, Jawa Timur, pada 22 Maret 2024. Sepuluh kejadian bertanda potensi tsunami menurut penanda katalog USGS, termasuk M7,3 di Laut Flores pada 14 Desember 2021 yang berkedalaman hanya 14 km.</p>
+    </div>
   </section>
 
   <footer class="site-footer">
     <h2>Sumber dan Metode</h2>
     <p>Data diambil dari <a href="https://earthquake.usgs.gov/fdsnws/event/1/" target="_blank" rel="noopener">USGS Earthquake Catalog (FDSN Event Web Service)</a>, portal data terbuka milik United States Geological Survey, diunduh 20 Desember 2025. Kueri dibatasi pada kotak koordinat 95°–141° BT dan 11° LS–6° LU, magnitudo 4,5 ke atas, 1 Januari 2021 sampai 20 Desember 2025, sehingga data Desember 2025 belum genap satu bulan.</p>
-    <p>Dari 4.367 kejadian yang tertangkap kotak koordinat tersebut, 676 kejadian di Filipina, Timor Leste, dan Papua Nugini dikeluarkan. Sisa 3.691 kejadian di wilayah Indonesia, termasuk Laut Banda, Laut Maluku, Laut Flores, Laut Arafura, dan Laut Sawu, adalah dataset dashboard ini. Pengelompokan wilayah pada bar chart ditentukan dari koordinat episenter dengan zona geografis sederhana, bukan batas administrasi resmi. Kategori kedalaman mengikuti pengelompokan BMKG. Magnitudo memakai skala logaritmik: kenaikan 1,0 berarti energi yang dilepaskan sekitar 32 kali lebih besar.</p>
-    <p class="footer-credit">Dashboard dibuat oleh Ibnu Rizal Mutaqim (2311102067) untuk mata kuliah Visualisasi Data, Telkom University Purwokerto. Visualisasi menggunakan Chart.js.</p>
+    <p>Dari 4.367 kejadian yang tertangkap kotak koordinat tersebut, 676 kejadian di Filipina, Timor Leste, dan Papua Nugini dikeluarkan. Sisa 3.691 kejadian di wilayah Indonesia, termasuk Laut Banda, Laut Maluku, Laut Flores, Laut Arafura, dan Laut Sawu, adalah dataset dashboard ini. Pengelompokan wilayah ditentukan dari koordinat episenter dengan zona geografis sederhana, bukan batas administrasi resmi. Kategori kedalaman mengikuti pengelompokan BMKG. Magnitudo memakai skala logaritmik: kenaikan 1,0 berarti energi yang dilepaskan sekitar 32 kali lebih besar.</p>
+    <p class="footer-credit">Dashboard dibuat oleh Ibnu Rizal Mutaqim (2311102067) untuk mata kuliah Visualisasi Data, Telkom University Purwokerto. Visualisasi menggunakan Chart.js, garis pantai Natural Earth.</p>
   </footer>
 
-</main>
+</div>
 
 <script src="js/chart.umd.min.js"></script>
 <script src="js/app.js"></script>

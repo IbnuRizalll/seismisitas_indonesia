@@ -3,7 +3,7 @@
 Dashboard satu halaman yang memvisualisasikan 3.691 kejadian gempa bumi magnitudo 4,5 ke atas di Indonesia selama 1 Januari 2021 sampai 20 Desember 2025. Dashboard ini dibuat untuk tugas proyek mata kuliah Visualisasi Data (CAK4XBB3), Telkom University Purwokerto.
 
 **Pembuat:** Ibnu Rizal Mutaqim (2311102067)
-**Link deployment:** _diisi setelah deploy ke Vercel_
+**Link deployment:** https://dashboard-gempa-indonesia-five.vercel.app/
 
 ![Tampilan dashboard](screenshots/desktop-top.png)
 
@@ -29,13 +29,14 @@ Pengelompokan wilayah (Sumatra, Jawa, Bali dan Nusa Tenggara, Kalimantan, Sulawe
 
 Seluruh grafik dibuat dengan [Chart.js](https://www.chartjs.org/) versi 4.4.7 yang disertakan langsung di folder `js/` agar dashboard tetap berjalan tanpa bergantung pada CDN.
 
-1. **Tren Jumlah Gempa per Bulan (Line Chart)** — Menampilkan perubahan jumlah kejadian dari bulan ke bulan selama 60 bulan, dengan magnitudo terbesar pada bulan yang sama sebagai garis kedua pada sumbu kanan. Lonjakan tertinggi terjadi pada Januari 2023 dengan 156 kejadian, yaitu rangkaian gempa susulan setelah gempa M7,6 di Pulau Pulau Tanimbar pada 9 Januari 2023.
-2. **Jumlah Gempa per Wilayah (Bar Chart)** — Membandingkan jumlah kejadian antarwilayah. Maluku (852 kejadian) dan Laut Banda (668 kejadian) adalah dua wilayah tersibuk dan bersama-sama menyumbang 41,2% dari seluruh kejadian, sedangkan Kalimantan hanya mencatat 6 kejadian dalam lima tahun.
-3. **Komposisi Kedalaman Gempa (Pie Chart)** — Menunjukkan proporsi kategori kedalaman. Gempa dangkal mendominasi dengan 2.524 kejadian (68,4%), diikuti menengah 1.086 kejadian (29,4%), dan dalam hanya 81 kejadian (2,2%). Warna mengikuti konvensi peta seismisitas: merah untuk dangkal, oranye untuk menengah, biru untuk dalam.
-4. **Kedalaman terhadap Magnitudo (Bubble Chart)** — Visualisasi tambahan di luar tiga grafik wajib. Setiap titik adalah satu kejadian, ukuran titik mengikuti magnitudo, dan sumbu kedalaman dibalik agar gempa dangkal berada di atas seperti penampang bawah permukaan.
-5. **Tabel Sepuluh Gempa Terbesar** — Daftar kejadian dengan magnitudo terbesar beserta tanggal, kedalaman, wilayah, nama lokasi menurut USGS, dan koordinatnya. Tabel ikut berubah mengikuti filter.
+1. **Peta Episenter** — Peta wilayah Indonesia dengan garis pantai Natural Earth, dan setiap kejadian digambar sebagai titik pada koordinat episenternya. Ukuran titik mengikuti magnitudo dan warnanya mengikuti kategori kedalaman. Pola titiknya menggambar busur kepulauan Indonesia, dari zona subduksi di selatan Jawa sampai Laut Banda. Arahkan kursor atau sentuh titik untuk melihat nama lokasi, magnitudo, kedalaman, dan tanggalnya.
+2. **Tren Jumlah Gempa per Bulan (Line Chart)** — Menampilkan perubahan jumlah kejadian dari bulan ke bulan selama 60 bulan, dengan magnitudo terbesar pada bulan yang sama sebagai garis kedua pada sumbu kanan. Lonjakan tertinggi terjadi pada Januari 2023 dengan 156 kejadian, yaitu rangkaian gempa susulan setelah gempa M7,6 di Pulau Pulau Tanimbar pada 9 Januari 2023.
+3. **Jumlah Gempa per Wilayah (Bar Chart)** — Membandingkan jumlah kejadian antarwilayah. Maluku (852 kejadian) dan Laut Banda (668 kejadian) adalah dua wilayah tersibuk dan bersama-sama menyumbang 41,2% dari seluruh kejadian, sedangkan Kalimantan hanya mencatat 6 kejadian dalam lima tahun. Klik batang untuk memfilter seluruh dashboard ke wilayah tersebut.
+4. **Komposisi Kedalaman Gempa (Pie Chart)** — Menunjukkan proporsi kategori kedalaman. Gempa dangkal mendominasi dengan 2.524 kejadian (68,4%), diikuti menengah 1.086 kejadian (29,4%), dan dalam hanya 81 kejadian (2,2%). Warna mengikuti konvensi peta seismisitas: merah untuk dangkal, oranye untuk menengah, biru untuk dalam. Klik irisan untuk memfilter berdasarkan kedalaman.
+5. **Kedalaman terhadap Magnitudo (Bubble Chart)** — Visualisasi tambahan di luar tiga grafik wajib. Setiap titik adalah satu kejadian, ukuran titik mengikuti magnitudo, dan sumbu kedalaman dibalik agar gempa dangkal berada di atas seperti penampang bawah permukaan.
+6. **Tabel Sepuluh Gempa Terbesar** — Daftar kejadian dengan magnitudo terbesar beserta tanggal, kedalaman, wilayah, nama lokasi menurut USGS, dan koordinatnya. Klik baris untuk menyorot episenternya di peta.
 
-Di bagian atas dashboard terdapat filter tahun dan magnitudo minimum yang memperbarui seluruh angka ringkasan, grafik, dan tabel secara bersamaan, serta empat kartu ringkasan: total kejadian, magnitudo terbesar, jumlah gempa kuat (M6,0 ke atas), dan proporsi gempa dangkal. Garis tipis di bawah judul adalah jumlah kejadian per bulan dari data yang sama.
+Di bagian atas dashboard terdapat filter yang selalu terlihat saat halaman digulir: tombol tahun, slider magnitudo minimum, serta filter wilayah dan kedalaman dari klik pada grafik. Semua filter memperbarui angka ringkasan, peta, grafik, dan tabel secara bersamaan, dan dapat diatur ulang dengan satu klik.
 
 ## Teknologi
 
