@@ -17,7 +17,7 @@
       <span>Data per 20 Desember 2025</span>
     </div>
     <h1>Gempa Bumi Indonesia</h1>
-    <p class="lede">Dalam lima tahun terakhir katalog USGS mencatat <strong>3.691 gempa magnitudo 4,5 ke atas</strong> di wilayah Indonesia, rata-rata 61,5 kejadian per bulan. Indonesia timur adalah pusatnya: Maluku dan Laut Banda bersama-sama menyumbang 41,2% dari seluruh kejadian, sementara Kalimantan hanya mengalami 6 kejadian. Dashboard ini memetakan dan membedah pola tersebut.</p>
+    <p class="lede">Katalog USGS mencatat <strong>3.691 gempa magnitudo 4,5 ke atas</strong> di Indonesia selama 2021 sampai 2025, rata-rata 61,5 kejadian per bulan. Paling banyak terjadi di Indonesia timur: Maluku dan Laut Banda saja sudah 41,2% dari total, sedangkan Kalimantan hanya 6 kejadian dalam lima tahun. Dashboard ini menampilkan data tersebut dalam bentuk peta dan grafik yang bisa difilter.</p>
     <div class="byline">
       <span><strong>Ibnu Rizal Mutaqim</strong> · 2311102067</span>
       <span>Sumber data: USGS Earthquake Catalog (data terbuka)</span>
@@ -78,10 +78,9 @@
 
   <section class="section" id="section-map">
     <div class="section-head">
-      <span class="section-index">01</span>
       <h2>Peta Episenter</h2>
     </div>
-    <p class="section-intro">Setiap titik adalah satu kejadian gempa. Ukuran titik mengikuti magnitudo dan warnanya mengikuti kategori kedalaman. Pola titiknya sendiri menggambar busur kepulauan Indonesia, dari zona subduksi di selatan Jawa sampai Laut Banda. Arahkan kursor atau sentuh titik untuk melihat rinciannya.</p>
+    <p class="section-intro">Satu titik mewakili satu kejadian gempa. Semakin besar titiknya, semakin besar magnitudonya, dan warnanya menunjukkan kategori kedalaman. Titik-titiknya terkumpul mengikuti jalur gempa Indonesia, mulai dari selatan Jawa sampai Laut Banda. Arahkan kursor atau sentuh titik untuk melihat detailnya.</p>
     <div class="chart-box chart-box--map">
       <canvas id="chart-map"></canvas>
     </div>
@@ -90,10 +89,9 @@
 
   <section class="section">
     <div class="section-head">
-      <span class="section-index">02</span>
       <h2>Tren Jumlah Gempa per Bulan</h2>
     </div>
-    <p class="section-intro">Line chart jumlah kejadian tiap bulan, dengan magnitudo terbesar pada bulan yang sama sebagai garis kedua. Lonjakan Januari 2023 (156 kejadian) adalah rangkaian gempa susulan setelah M7,6 di Pulau Pulau Tanimbar.</p>
+    <p class="section-intro">Grafik garis jumlah gempa tiap bulan. Garis merahnya adalah magnitudo terbesar pada bulan yang sama. Jumlah tertinggi terjadi pada Januari 2023, yaitu 156 kejadian, karena banyak gempa susulan setelah gempa M7,6 di Pulau Pulau Tanimbar.</p>
     <div class="chart-box chart-box--wide">
       <canvas id="chart-trend"></canvas>
     </div>
@@ -102,10 +100,9 @@
   <div class="grid-unequal">
     <section class="section">
       <div class="section-head">
-        <span class="section-index">03</span>
         <h2>Jumlah Gempa per Wilayah</h2>
       </div>
-      <p class="section-intro">Bar chart perbandingan antarwilayah, ditentukan dari koordinat episenter. <em>Klik batang untuk memfilter seluruh dashboard ke wilayah itu.</em></p>
+      <p class="section-intro">Grafik batang jumlah gempa di tiap wilayah. Wilayahnya ditentukan dari koordinat episenter. <em>Klik batang untuk memfilter seluruh dashboard ke wilayah itu.</em></p>
       <div class="chart-box">
         <canvas id="chart-region"></canvas>
       </div>
@@ -113,10 +110,9 @@
 
     <section class="section">
       <div class="section-head">
-        <span class="section-index">04</span>
         <h2>Komposisi Kedalaman</h2>
       </div>
-      <p class="section-intro">Pie chart proporsi kategori kedalaman menurut pengelompokan BMKG. <em>Klik irisan untuk memfilter berdasarkan kedalaman.</em></p>
+      <p class="section-intro">Grafik lingkaran perbandingan kategori kedalaman gempa, pengelompokannya mengikuti BMKG. <em>Klik irisan untuk memfilter berdasarkan kedalaman.</em></p>
       <div class="chart-box">
         <canvas id="chart-depth"></canvas>
       </div>
@@ -125,10 +121,9 @@
 
   <section class="section">
     <div class="section-head">
-      <span class="section-index">05</span>
       <h2>Kedalaman terhadap Magnitudo</h2>
     </div>
-    <p class="section-intro">Setiap titik adalah satu kejadian dan ukurannya mengikuti magnitudo. Sumbu kedalaman dibalik agar gempa dangkal berada di atas, seperti penampang bawah permukaan. Gempa terkuat periode ini, M7,6 di Tanimbar, berada di kedalaman menengah 105 km.</p>
+    <p class="section-intro">Satu titik adalah satu kejadian, ukurannya mengikuti magnitudo. Sumbu kedalaman sengaja dibalik supaya gempa dangkal berada di bagian atas. Gempa terkuat pada periode ini, M7,6 di Tanimbar, kedalamannya 105 km sehingga masuk kategori menengah.</p>
     <div class="chart-box chart-box--wide">
       <canvas id="chart-scatter"></canvas>
     </div>
@@ -136,10 +131,9 @@
 
   <section class="section">
     <div class="section-head">
-      <span class="section-index">06</span>
       <h2>Sepuluh Gempa Terbesar</h2>
     </div>
-    <p class="section-intro">Diurutkan dari magnitudo terbesar pada filter yang sedang aktif. Nama lokasi mengikuti penamaan katalog USGS. <em>Klik baris untuk menyorot episenternya di peta.</em></p>
+    <p class="section-intro">Daftar sepuluh gempa dengan magnitudo terbesar sesuai filter yang sedang aktif. Nama lokasinya mengikuti katalog USGS. <em>Klik baris untuk menyorot episenternya di peta.</em></p>
     <div class="table-scroll">
       <table id="table-top">
         <thead>
@@ -159,14 +153,13 @@
 
   <section class="section">
     <div class="section-head">
-      <span class="section-index">07</span>
       <h2>Temuan dari Data</h2>
     </div>
     <div class="findings">
-      <p><strong>Indonesia timur adalah pusat aktivitasnya.</strong> Maluku mencatat 852 kejadian dan Laut Banda 668 kejadian, bersama 41,2% dari total 3.691. Sebagai pembanding, Kalimantan hanya mengalami 6 kejadian M4,5 ke atas dalam lima tahun, dan Jawa 295 kejadian.</p>
-      <p><strong>2023 adalah tahun tersibuk sekaligus terkuat.</strong> Ada 841 kejadian sepanjang 2023. Dari tujuh gempa M7,0 ke atas dalam lima tahun ini, lima di antaranya terjadi pada 2023. Januari 2023 sendiri mencatat 156 kejadian, sekitar 2,5 kali rata-rata bulanan, karena rangkaian susulan M7,6 Tanimbar (9 Januari) dan M7,0 di barat laut Tobelo (18 Januari).</p>
-      <p><strong>Mayoritas gempa bersifat dangkal.</strong> Sebanyak 2.524 kejadian (68,4%) berkedalaman di bawah 60 km. Gempa dalam di atas 300 km hanya 81 kejadian (2,2%), tetapi di antaranya ada yang sangat kuat, seperti M7,1 di utara Gili Air pada 28 Agustus 2023 di kedalaman 500 km.</p>
-      <p><strong>Gempa besar tetap jarang.</strong> Hanya 62 kejadian (1,7%) mencapai M6,0 ke atas. Tahun 2024 adalah satu-satunya tahun tanpa gempa M6,5 ke atas; yang terbesar tahun itu M6,4 di utara Paciran, Jawa Timur, pada 22 Maret 2024. Sepuluh kejadian bertanda potensi tsunami menurut penanda katalog USGS, termasuk M7,3 di Laut Flores pada 14 Desember 2021 yang berkedalaman hanya 14 km.</p>
+      <p><strong>Gempa paling sering terjadi di Indonesia timur.</strong> Maluku mencatat 852 kejadian dan Laut Banda 668 kejadian, bersama 41,2% dari total 3.691. Sebagai pembanding, Kalimantan hanya mengalami 6 kejadian M4,5 ke atas dalam lima tahun, dan Jawa 295 kejadian.</p>
+      <p><strong>Tahun 2023 paling banyak gempanya.</strong> Ada 841 kejadian sepanjang 2023. Dari tujuh gempa M7,0 ke atas dalam lima tahun ini, lima di antaranya terjadi pada 2023. Januari 2023 sendiri mencatat 156 kejadian, sekitar 2,5 kali rata-rata bulanan, karena rangkaian susulan M7,6 Tanimbar (9 Januari) dan M7,0 di barat laut Tobelo (18 Januari).</p>
+      <p><strong>Sebagian besar gempa termasuk dangkal.</strong> Sebanyak 2.524 kejadian (68,4%) berkedalaman di bawah 60 km. Gempa dalam di atas 300 km hanya 81 kejadian (2,2%), tetapi di antaranya ada yang sangat kuat, seperti M7,1 di utara Gili Air pada 28 Agustus 2023 di kedalaman 500 km.</p>
+      <p><strong>Gempa besar jumlahnya sedikit.</strong> Hanya 62 kejadian (1,7%) mencapai M6,0 ke atas. Tahun 2024 adalah satu-satunya tahun tanpa gempa M6,5 ke atas; yang terbesar tahun itu M6,4 di utara Paciran, Jawa Timur, pada 22 Maret 2024. Sepuluh kejadian bertanda potensi tsunami menurut penanda katalog USGS, termasuk M7,3 di Laut Flores pada 14 Desember 2021 yang berkedalaman hanya 14 km.</p>
     </div>
   </section>
 
