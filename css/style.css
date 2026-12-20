@@ -1,0 +1,270 @@
+:root {
+  --bg: #0f1318;
+  --panel: #161c23;
+  --panel-border: #26303c;
+  --text: #e9eef3;
+  --muted: #97a5b3;
+  --faint: #6b7a89;
+  --amber: #f2a33c;
+  --orange: #e8710a;
+  --red: #e5484d;
+  --teal: #35c4b5;
+  --blue: #4a90c4;
+  --grid: rgba(151, 165, 179, 0.14);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 34px 0 18px;
+  margin-bottom: 26px;
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.header-title h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--amber);
+  font-size: clamp(15px, 2.4vw, 18px);
+  font-weight: 600;
+}
+.header-meta {
+  text-align: right;
+  color: var(--muted);
+  font-size: 14px;
+}
+.header-meta p { margin: 2px 0; }
+.header-meta strong { color: var(--text); }
+#sparkline {
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+}
+.sparkline-caption {
+  margin: 6px 0 0;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+/* ---------- Filter ---------- */
+.filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.filter-group label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.filter-group select {
+  appearance: none;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 9px 34px 9px 12px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2397a5b3' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.filter-group select:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+.filter-readout {
+  margin: 0 0 10px auto;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-family: "IBM Plex Mono", monospace;
+}
+
+/* ---------- KPI ---------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-top: 3px solid var(--amber);
+  border-radius: 10px;
+  padding: 16px 18px 14px;
+}
+.kpi:nth-child(2) { border-top-color: var(--red); }
+.kpi:nth-child(3) { border-top-color: var(--orange); }
+.kpi:nth-child(4) { border-top-color: var(--teal); }
+.kpi-label {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kpi-value {
+  margin: 6px 0 2px;
+  font-family: "IBM Plex Mono", monospace;
+  letter-spacing: -0.03em;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.kpi-value--alert { color: var(--red); }
+.kpi-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* ---------- Cards & charts ---------- */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 22px 22px 18px;
+  margin-bottom: 20px;
+}
+.card-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.card-head p {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  font-size: 14.5px;
+  max-width: 78ch;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.grid-2 .card { margin-bottom: 20px; }
+.chart-box {
+  position: relative;
+  height: 340px;
+}
+.chart-box--wide { height: 360px; }
+
+/* ---------- Table ---------- */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  min-width: 760px;
+}
+thead th {
+  text-align: left;
+  background: #1c242e;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--panel-border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(38, 48, 60, 0.55);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(242, 163, 60, 0.05); }
+td.mono, th.mono { font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
+td.mag {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 600;
+  color: var(--amber);
+  white-space: nowrap;
+}
+td.mag--strong { color: var(--red); }
+
+/* ---------- Insight & footer ---------- */
+.insight ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.insight li { margin-bottom: 12px; color: #cdd6df; }
+.insight li:last-child { margin-bottom: 4px; }
+.insight strong { color: var(--text); }
+
+.site-footer {
+  border-top: 1px solid var(--panel-border);
+  padding: 24px 0 44px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.site-footer h2 {
+  color: var(--text);
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+.site-footer p { max-width: 88ch; }
+.site-footer a { color: var(--amber); }
+.footer-credit { color: var(--faint); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 920px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .header-meta { text-align: left; }
+  .filter-readout { margin-left: 0; width: 100%; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 14px; }
+  .card { padding: 18px 14px 14px; }
+  .chart-box { height: 300px; }
+  .chart-box--wide { height: 300px; }
+  .kpi-value { font-size: 27px; }
+  .filter-group { flex: 1 1 150px; }
+  .filter-group select { width: 100%; }
+}
