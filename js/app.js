@@ -5,14 +5,13 @@ const fmt = (n) => n.toLocaleString("id-ID");
 const fmtDec = (n, d = 1) => n.toFixed(d).replace(".", ",");
 
 const COLORS = {
-  ink: "#1d1a15",
-  muted: "#76705f",
-  grid: "rgba(29,26,21,0.09)",
-  red: "#bf2a1e",
-  orange: "#d96a06",
-  blue: "#2f6690",
-  ochre: "#a86e14",
-  tealInk: "#1f5f4d",
+  ink: "#16283c",
+  muted: "#6b7c8f",
+  grid: "rgba(22,40,60,0.09)",
+  red: "#c0271b",
+  orange: "#e07b1f",
+  blue: "#2e6da4",
+  primary: "#14508c",
 };
 const DEPTH_LABELS = ["Dangkal (< 60 km)", "Menengah (60–300 km)", "Dalam (> 300 km)"];
 const DEPTH_COLORS = [COLORS.red, COLORS.orange, COLORS.blue];
@@ -21,9 +20,9 @@ Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
 Chart.defaults.font.size = 12.5;
 Chart.defaults.color = COLORS.muted;
 Chart.defaults.borderColor = COLORS.grid;
-Chart.defaults.plugins.tooltip.backgroundColor = "#1d1a15";
-Chart.defaults.plugins.tooltip.titleColor = "#f6f1e7";
-Chart.defaults.plugins.tooltip.bodyColor = "#e8e0cd";
+Chart.defaults.plugins.tooltip.backgroundColor = "#14365c";
+Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
+Chart.defaults.plugins.tooltip.bodyColor = "#d7e3f0";
 Chart.defaults.plugins.tooltip.padding = 10;
 Chart.defaults.plugins.tooltip.displayColors = false;
 
@@ -94,8 +93,8 @@ const coastlinePlugin = {
       }
       ctx.restore();
     };
-    drawRings(COAST.tetangga, "#eae2cf", "#c9bd9f");
-    drawRings(COAST.indonesia, "#e7dcc0", "#a99e83");
+    drawRings(COAST.tetangga, "#eef2f7", "#c3d0de");
+    drawRings(COAST.indonesia, "#e0eaf4", "#8fa9c4");
   },
 };
 Chart.register(coastlinePlugin);
@@ -132,8 +131,8 @@ function buildCharts() {
   charts.trend = new Chart(document.getElementById("chart-trend"), {
     type: "line",
     data: { labels: [], datasets: [
-      { label: "Jumlah kejadian", data: [], borderColor: COLORS.ochre,
-        backgroundColor: "rgba(168,110,20,0.14)", fill: true, tension: 0.25,
+      { label: "Jumlah kejadian", data: [], borderColor: COLORS.primary,
+        backgroundColor: "rgba(20,80,140,0.10)", fill: true, tension: 0.25,
         borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y" },
       { label: "Magnitudo terbesar bulan itu", data: [], borderColor: COLORS.red,
         borderWidth: 1.6, tension: 0.25, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y1" },
@@ -156,7 +155,7 @@ function buildCharts() {
   charts.region = new Chart(document.getElementById("chart-region"), {
     type: "bar",
     data: { labels: [], datasets: [{ label: "Jumlah kejadian", data: [],
-      backgroundColor: COLORS.tealInk, maxBarThickness: 26 }] },
+      backgroundColor: COLORS.primary, maxBarThickness: 26 }] },
     options: {
       indexAxis: "y", responsive: true, maintainAspectRatio: false,
       onClick: (evt, elements) => {
@@ -181,7 +180,7 @@ function buildCharts() {
   charts.depth = new Chart(document.getElementById("chart-depth"), {
     type: "pie",
     data: { labels: DEPTH_LABELS, datasets: [{ data: [],
-      backgroundColor: DEPTH_COLORS, borderColor: "#f6f1e7", borderWidth: 2 }] },
+      backgroundColor: DEPTH_COLORS, borderColor: "#fbfcfe", borderWidth: 2 }] },
     options: {
       responsive: true, maintainAspectRatio: false,
       onClick: (evt, elements) => {
@@ -337,7 +336,7 @@ function update() {
   charts.region.data.labels = regionRows.map((r) => r[0]);
   charts.region.data.datasets[0].data = regionRows.map((r) => r[1]);
   charts.region.data.datasets[0].backgroundColor = regionRows.map((r) =>
-    !state.region ? COLORS.tealInk : r[0] === state.region ? COLORS.red : "rgba(31,95,77,0.35)");
+    !state.region ? COLORS.primary : r[0] === state.region ? COLORS.red : "rgba(20,80,140,0.35)");
   charts.region.update();
 
   // Komposisi kedalaman (tanpa filter kedalaman itu sendiri)
