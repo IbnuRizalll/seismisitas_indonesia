@@ -302,6 +302,14 @@ function update() {
 
   const shallow = events.filter((e) => e.d < 60).length;
   document.getElementById("kpi-shallow").textContent = total ? `${fmtDec((shallow / total) * 100)}%` : "–";
+  document.getElementById("sum-total").textContent = fmt(total);
+  document.getElementById("sum-max").textContent = strongest ? `M${fmtDec(strongest.m)}` : "–";
+  document.getElementById("sum-strong").textContent = fmt(strong);
+  document.getElementById("sum-shallow").textContent = total ? `${fmtDec((shallow / total) * 100)}%` : "–";
+  const summary = document.getElementById("sticky-summary");
+  summary.classList.remove("pulse");
+  void summary.offsetWidth;
+  summary.classList.add("pulse");
   document.getElementById("kpi-shallow-note").textContent =
     `${fmt(shallow)} dari ${fmt(total)} kejadian berkedalaman di bawah 60 km`;
 
