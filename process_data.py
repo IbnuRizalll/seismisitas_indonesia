@@ -46,6 +46,7 @@ for f in d['features']:
         'r': region(lon, lat),
         'p': p['place'],
         'tsu': p['tsunami'],
+        'id': f['id'],
     })
 
 events.sort(key=lambda e: e['ts'])

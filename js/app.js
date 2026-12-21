@@ -26,7 +26,9 @@ Chart.defaults.plugins.tooltip.bodyColor = "#d7e3f0";
 Chart.defaults.plugins.tooltip.padding = 10;
 Chart.defaults.plugins.tooltip.displayColors = false;
 
-const state = { year: "all", minMag: 4.5, region: null, depth: null };
+const state = { year: "all", minMag: 4.5, region: null, depth: null, range: null };
+let trendKeys = [];
+let dragSel = null;
 let ALL = [];
 let COAST = { indonesia: [], tetangga: [] };
 const charts = {};
@@ -44,6 +46,10 @@ function filtered(except) {
     if (e.m < state.minMag) return false;
     if (except !== "region" && state.region && e.r !== state.region) return false;
     if (except !== "depth" && state.depth !== null && depthCategory(e.d) !== state.depth) return false;
+    if (except !== "range" && state.range) {
+      const k = e.t.slice(0, 7);
+      if (k < state.range[0] || k > state.range[1]) return false;
+    }
     return true;
   });
 }
@@ -98,6 +104,74 @@ const coastlinePlugin = {
 };
 Chart.register(coastlinePlugin);
 
+const rangePlugin = {
+  id: "rangeSel",
+  afterDatasetsDraw(chart) {
+    if (chart.canvas.id !== "chart-trend") return;
+    const { ctx, chartArea, scales } = chart;
+    const draw = (x0, x1) => {
+      ctx.save();
+      ctx.fillStyle = "rgba(20,80,140,0.13)";
+      ctx.fillRect(Math.min(x0, x1), chartArea.top, Math.abs(x1 - x0), chartArea.height);
+      ctx.strokeStyle = COLORS.primary;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(Math.min(x0, x1), chartArea.top, Math.abs(x1 - x0), chartArea.height);
+      ctx.restore();
+    };
+    if (dragSel) draw(dragSel.x0, dragSel.x1);
+    else if (state.range && trendKeys.length) {
+      const i0 = trendKeys.indexOf(state.range[0]);
+      const i1 = trendKeys.indexOf(state.range[1]);
+      if (i0 >= 0 && i1 >= 0) {
+        const step = trendKeys.length > 1
+          ? scales.x.getPixelForValue(1) - scales.x.getPixelForValue(0) : 20;
+        draw(scales.x.getPixelForValue(i0) - step / 2, scales.x.getPixelForValue(i1) + step / 2);
+      }
+    }
+  },
+};
+Chart.register(rangePlugin);
+
+const barLabelPlugin = {
+  id: "barLabels",
+  afterDatasetsDraw(chart) {
+    if (chart.canvas.id !== "chart-region") return;
+    const { ctx } = chart;
+    const meta = chart.getDatasetMeta(0);
+    ctx.save();
+    ctx.font = "600 12px 'Open Sans', Arial, sans-serif";
+    ctx.fillStyle = COLORS.ink;
+    ctx.textBaseline = "middle";
+    meta.data.forEach((bar, i) => {
+      const value = chart.data.datasets[0].data[i];
+      ctx.fillText(fmt(value), bar.x + 6, bar.y);
+    });
+    ctx.restore();
+  },
+};
+Chart.register(barLabelPlugin);
+
+function showDetail(e) {
+  const panel = document.getElementById("detail-panel");
+  document.getElementById("detail-place").textContent = e.p;
+  document.getElementById("detail-mag").textContent = `M${fmtDec(e.m)}`;
+  document.getElementById("detail-depth").textContent =
+    `${fmt(Math.round(e.d))} km (${DEPTH_LABELS[depthCategory(e.d)].split(" (")[0].toLowerCase()})`;
+  const dt = new Date(e.ts);
+  const hh = String(dt.getUTCHours()).padStart(2, "0");
+  const mm = String(dt.getUTCMinutes()).padStart(2, "0");
+  document.getElementById("detail-date").textContent = `${formatDate(e.t)}, ${hh}.${mm} UTC`;
+  document.getElementById("detail-region").textContent = e.r;
+  document.getElementById("detail-coord").textContent = formatCoord(e.lat, e.lon);
+  document.getElementById("detail-tsunami").innerHTML = e.tsu
+    ? "Penanda katalog: <strong>berpotensi tsunami</strong>" : "";
+  document.getElementById("detail-usgs").href =
+    `https://earthquake.usgs.gov/earthquakes/eventpage/${e.id}/executive`;
+  panel.hidden = false;
+  charts.map.data.datasets[3].data = [{ x: e.lon, y: e.lat, r: 15, place: e.p, mag: e.m, depth: e.d, date: e.t }];
+  charts.map.update();
+}
+
 function buildCharts() {
   charts.map = new Chart(document.getElementById("chart-map"), {
     type: "bubble",
@@ -111,6 +185,13 @@ function buildCharts() {
     ] },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
+      onClick: (evt, elements) => {
+        const hit = elements.find((el) => el.datasetIndex < 3);
+        if (hit) showDetail(charts.map.data.datasets[hit.datasetIndex].data[hit.index].ev);
+      },
+      onHover: (evt, elements) => {
+        evt.native.target.style.cursor = elements.length ? "pointer" : "default";
+      },
       plugins: {
         legend: { display: false },
         tooltip: { callbacks: {
@@ -131,7 +212,14 @@ function buildCharts() {
     type: "line",
     data: { labels: [], datasets: [
       { label: "Jumlah kejadian", data: [], borderColor: COLORS.primary,
-        backgroundColor: "rgba(20,80,140,0.10)", fill: true, tension: 0.25,
+        backgroundColor: (context) => {
+          const { ctx, chartArea } = context.chart;
+          if (!chartArea) return "rgba(20,80,140,0.10)";
+          const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          grad.addColorStop(0, "rgba(20,80,140,0.28)");
+          grad.addColorStop(1, "rgba(20,80,140,0.02)");
+          return grad;
+        }, fill: true, tension: 0.25,
         borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y" },
       { label: "Magnitudo terbesar bulan itu", data: [], borderColor: COLORS.red,
         borderWidth: 1.6, tension: 0.25, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y1" },
@@ -169,7 +257,7 @@ function buildCharts() {
       plugins: { legend: { display: false },
         tooltip: { callbacks: { label: (c) => ` ${fmt(c.parsed.x)} kejadian — klik untuk memfilter` } } },
       scales: {
-        x: { beginAtZero: true, title: { display: true, text: "Jumlah kejadian" },
+        x: { beginAtZero: true, grace: "12%", title: { display: true, text: "Jumlah kejadian" },
              ticks: { callback: (v) => fmt(v) } },
         y: { grid: { display: false }, ticks: { color: COLORS.ink } },
       },
@@ -250,7 +338,14 @@ function renderChips() {
   const chips = [];
   if (state.region) chips.push({ key: "region", text: `Wilayah: ${state.region}` });
   if (state.depth !== null) chips.push({ key: "depth", text: `Kedalaman: ${DEPTH_LABELS[state.depth]}` });
-  const isDefault = state.year === "all" && state.minMag === 4.5 && !state.region && state.depth === null;
+  if (state.range) {
+    const label = (k) => {
+      const [y, m] = k.split("-").map(Number);
+      return `${MONTHS[m - 1]} ${y}`;
+    };
+    chips.push({ key: "range", text: `Bulan: ${label(state.range[0])} – ${label(state.range[1])}` });
+  }
+  const isDefault = state.year === "all" && state.minMag === 4.5 && !state.region && state.depth === null && !state.range;
   box.innerHTML = chips.map((c) =>
     `<span class="chip">${c.text}<button type="button" data-clear="${c.key}" aria-label="Hapus filter">×</button></span>`
   ).join("") + (isDefault ? "" : `<span class="chip"><button type="button" data-clear="all" style="padding-left:4px">Atur ulang semua</button></span>`);
@@ -259,8 +354,9 @@ function renderChips() {
       const k = btn.dataset.clear;
       if (k === "region") state.region = null;
       if (k === "depth") state.depth = null;
+      if (k === "range") state.range = null;
       if (k === "all") {
-        state.year = "all"; state.minMag = 4.5; state.region = null; state.depth = null;
+        state.year = "all"; state.minMag = 4.5; state.region = null; state.depth = null; state.range = null;
         document.getElementById("mag-slider").value = "4.5";
         document.querySelectorAll("#year-buttons button").forEach((b) =>
           b.classList.toggle("active", b.dataset.year === "all"));
@@ -315,20 +411,22 @@ function update() {
   for (const e of events) {
     mapData[depthCategory(e.d)].push({
       x: e.lon, y: e.lat, r: 1.6 + (e.m - 4.5) * 2.2,
-      place: e.p, mag: e.m, depth: e.d, date: e.t,
+      place: e.p, mag: e.m, depth: e.d, date: e.t, ev: e,
     });
   }
   mapData.forEach((arr, i) => (charts.map.data.datasets[i].data = arr));
   charts.map.update();
 
   const keys = monthKeys(state.year);
+  trendKeys = keys;
+  const trendEvents = filtered("range");
   charts.trend.data.labels = keys.map((k) => {
     const [y, m] = k.split("-").map(Number);
     return state.year === "all" ? `${MONTHS[m - 1]} ${String(y).slice(2)}` : MONTHS[m - 1];
   });
-  charts.trend.data.datasets[0].data = keys.map((k) => events.filter((e) => e.t.startsWith(k)).length);
+  charts.trend.data.datasets[0].data = keys.map((k) => trendEvents.filter((e) => e.t.startsWith(k)).length);
   charts.trend.data.datasets[1].data = keys.map((k) => {
-    const inMonth = events.filter((e) => e.t.startsWith(k));
+    const inMonth = trendEvents.filter((e) => e.t.startsWith(k));
     return inMonth.length ? Math.max(...inMonth.map((e) => e.m)) : null;
   });
   charts.trend.update();
@@ -374,8 +472,7 @@ function update() {
       const e = top[Number(row.dataset.idx)];
       tbody.querySelectorAll("tr").forEach((r) => r.classList.remove("active"));
       row.classList.add("active");
-      charts.map.data.datasets[3].data = [{ x: e.lon, y: e.lat, r: 15, place: e.p, mag: e.m, depth: e.d, date: e.t }];
-      charts.map.update();
+      showDetail(e);
       document.getElementById("section-map").scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
@@ -393,10 +490,105 @@ Promise.all([
   document.querySelectorAll("#year-buttons button").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.year = btn.dataset.year;
+      state.range = null;
       document.querySelectorAll("#year-buttons button").forEach((b) =>
         b.classList.toggle("active", b === btn));
       update();
     });
+  });
+
+  document.getElementById("detail-close").addEventListener("click", () => {
+    document.getElementById("detail-panel").hidden = true;
+    charts.map.data.datasets[3].data = [];
+    charts.map.update();
+  });
+
+  const trendCanvas = document.getElementById("chart-trend");
+  const posX = (evt) => {
+    const rect = trendCanvas.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    return clientX - rect.left;
+  };
+  const startDrag = (evt) => {
+    if (evt.touches && evt.touches.length > 1) return;
+    dragSel = { x0: posX(evt), x1: posX(evt) };
+  };
+  const moveDrag = (evt) => {
+    if (!dragSel) return;
+    dragSel.x1 = posX(evt);
+    charts.trend.update("none");
+  };
+  const endDrag = () => {
+    if (!dragSel) return;
+    const { x0, x1 } = dragSel;
+    dragSel = null;
+    if (Math.abs(x1 - x0) < 12 || !trendKeys.length) {
+      charts.trend.update("none");
+      return;
+    }
+    const scale = charts.trend.scales.x;
+    const clamp = (i) => Math.max(0, Math.min(trendKeys.length - 1, i));
+    const i0 = clamp(Math.round(scale.getValueForPixel(Math.min(x0, x1))));
+    const i1 = clamp(Math.round(scale.getValueForPixel(Math.max(x0, x1))));
+    state.range = [trendKeys[i0], trendKeys[i1]];
+    update();
+  };
+  trendCanvas.addEventListener("mousedown", startDrag);
+  trendCanvas.addEventListener("mousemove", moveDrag);
+  window.addEventListener("mouseup", endDrag);
+  trendCanvas.addEventListener("touchstart", startDrag, { passive: true });
+  trendCanvas.addEventListener("touchmove", moveDrag, { passive: true });
+  trendCanvas.addEventListener("touchend", endDrag);
+
+  let playTimer = null;
+  let playIdx = 0;
+  const playBtn = document.getElementById("play-btn");
+  const playLabel = document.getElementById("play-label");
+  const stopPlayback = (resetLabel) => {
+    clearInterval(playTimer);
+    playTimer = null;
+    playBtn.textContent = "Putar ulang waktu";
+    if (resetLabel) {
+      playLabel.textContent = "Lihat gempa muncul bulan demi bulan, dari 2021 sampai 2025.";
+      update();
+    }
+  };
+  const playStep = () => {
+    const keys = monthKeys(state.year);
+    const events = filtered("range");
+    if (playIdx >= keys.length) {
+      stopPlayback(false);
+      playLabel.innerHTML = `Selesai. Total <strong>${fmt(events.length)} kejadian</strong> sampai ${keys[keys.length - 1].slice(0, 4)}. Klik putar untuk mengulang.`;
+      playIdx = 0;
+      return;
+    }
+    const key = keys[playIdx];
+    const upTo = events.filter((e) => e.t.slice(0, 7) <= key);
+    const thisMonth = events.filter((e) => e.t.startsWith(key));
+    const mapData = [[], [], []];
+    for (const e of upTo) {
+      const fresh = e.t.startsWith(key);
+      mapData[depthCategory(e.d)].push({
+        x: e.lon, y: e.lat,
+        r: (1.6 + (e.m - 4.5) * 2.2) * (fresh ? 1.7 : 1),
+        place: e.p, mag: e.m, depth: e.d, date: e.t, ev: e,
+      });
+    }
+    mapData.forEach((arr, i) => (charts.map.data.datasets[i].data = arr));
+    charts.map.update("none");
+    const [y, m] = key.split("-").map(Number);
+    playLabel.innerHTML = `<strong>${MONTHS[m - 1]} ${y}</strong> · ${fmt(thisMonth.length)} kejadian bulan ini · total ${fmt(upTo.length)}`;
+    playIdx++;
+  };
+  playBtn.addEventListener("click", () => {
+    if (playTimer) {
+      stopPlayback(true);
+      playIdx = 0;
+      return;
+    }
+    playBtn.textContent = "Berhenti";
+    playStep();
+    playTimer = setInterval(playStep, 300);
   });
 
   let sliderTimer;
