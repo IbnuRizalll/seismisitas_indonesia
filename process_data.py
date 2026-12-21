@@ -9,7 +9,6 @@ def is_indonesia(place):
     return suffix == 'Indonesia' or suffix in INDONESIA_SEAS
 
 def region(lon, lat):
-    # Zona wilayah berdasarkan koordinat (pendekatan pengelompokan geografis)
     if 124 <= lon <= 133 and -8.5 <= lat <= -2.8:
         return 'Laut Banda'
     if lon > 130.5:
@@ -64,7 +63,6 @@ print('avg per month:', round(len(events) / 60, 1))
 top = sorted(events, key=lambda e: -e['m'])[:10]
 for e in top:
     print(f"M{e['m']} {e['t']} depth {e['d']:.0f}km [{e['r']}] {e['p']}")
-# strongest per year
 for y in ['2021', '2022', '2023', '2024', '2025']:
     ev = [e for e in events if e['t'].startswith(y)]
     b = max(ev, key=lambda e: e['m'])

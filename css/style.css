@@ -34,7 +34,6 @@ body {
   padding: 0 24px;
 }
 
-/* ---------- Masthead ---------- */
 .masthead { padding: 26px 0 0; }
 .masthead-line {
   display: flex;
@@ -77,7 +76,6 @@ body {
 }
 .byline strong { color: var(--ink); }
 
-/* ---------- Controls ---------- */
 .controls {
   position: sticky;
   top: 0;
@@ -194,7 +192,6 @@ input[type="range"]::-moz-range-thumb {
   padding: 0 2px;
 }
 
-/* ---------- Figures strip ---------- */
 .figures {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -231,7 +228,6 @@ input[type="range"]::-moz-range-thumb {
   line-height: 1.45;
 }
 
-/* ---------- Sections ---------- */
 .section { padding: 30px 0 8px; }
 .section-head {
   display: flex;
@@ -287,7 +283,6 @@ input[type="range"]::-moz-range-thumb {
   gap: 0 44px;
 }
 
-/* ---------- Table ---------- */
 .table-scroll { overflow-x: auto; }
 table {
   width: 100%;
@@ -323,7 +318,6 @@ td.mag {
 }
 td.mag--strong { color: var(--red); }
 
-/* ---------- Findings & footer ---------- */
 .findings {
   columns: 2;
   column-gap: 44px;
@@ -357,8 +351,6 @@ td.mag--strong { color: var(--red); }
   color: var(--muted);
 }
 
-/* ---------- Responsive ---------- */
-/* tablet, termasuk iPad potret dan lanskap */
 @media (max-width: 1024px) {
   .controls { gap: 10px 24px; padding: 10px 0 8px; }
   .figure-value { font-size: 34px; }
@@ -375,7 +367,6 @@ td.mag--strong { color: var(--red); }
   .figure:nth-child(3) { border-left: none; padding-left: 0; }
   .figure:nth-child(n+3) { border-top: 1px solid var(--rule); }
 }
-/* smartphone: bar filter dibuat ringkas supaya tidak memakan layar */
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
   .chart-box { height: 300px; }
@@ -402,7 +393,6 @@ td.mag--strong { color: var(--red); }
   h2 { font-size: 23px; }
 }
 
-/* ringkasan hasil filter, ikut menempel supaya hasil klik di bawah tetap terlihat */
 .sticky-summary {
   flex-basis: 100%;
   display: flex;

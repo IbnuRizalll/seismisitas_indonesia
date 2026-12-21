@@ -66,7 +66,6 @@ function formatCoord(lat, lon) {
   return `${fmtDec(Math.abs(lat), 2)}° ${lat < 0 ? "LS" : "LU"}, ${fmtDec(Math.abs(lon), 2)}° BT`;
 }
 
-/* Plugin menggambar garis pantai di bawah titik episenter */
 const coastlinePlugin = {
   id: "coastline",
   beforeDatasetsDraw(chart) {
@@ -280,7 +279,6 @@ function update() {
     `Menampilkan ${fmt(total)} dari ${fmt(ALL.length)} kejadian`;
   renderChips();
 
-  // Angka ringkasan
   countUp(document.getElementById("kpi-total"), kpiShown.total, total);
   kpiShown.total = total;
   const monthCount = state.year === "all" ? 60 : 12;
@@ -313,7 +311,6 @@ function update() {
   document.getElementById("kpi-shallow-note").textContent =
     `${fmt(shallow)} dari ${fmt(total)} kejadian berkedalaman di bawah 60 km`;
 
-  // Peta episenter
   const mapData = [[], [], []];
   for (const e of events) {
     mapData[depthCategory(e.d)].push({
@@ -324,7 +321,6 @@ function update() {
   mapData.forEach((arr, i) => (charts.map.data.datasets[i].data = arr));
   charts.map.update();
 
-  // Tren per bulan
   const keys = monthKeys(state.year);
   charts.trend.data.labels = keys.map((k) => {
     const [y, m] = k.split("-").map(Number);
@@ -337,7 +333,6 @@ function update() {
   });
   charts.trend.update();
 
-  // Per wilayah (tanpa filter wilayah itu sendiri, agar bisa berpindah pilihan)
   const byRegion = {};
   for (const e of filtered("region")) byRegion[e.r] = (byRegion[e.r] || 0) + 1;
   const regionRows = Object.entries(byRegion).sort((a, b) => b[1] - a[1]);
@@ -347,7 +342,6 @@ function update() {
     !state.region ? COLORS.primary : r[0] === state.region ? COLORS.red : "rgba(20,80,140,0.35)");
   charts.region.update();
 
-  // Komposisi kedalaman (tanpa filter kedalaman itu sendiri)
   const depthCounts = [0, 0, 0];
   for (const e of filtered("depth")) depthCounts[depthCategory(e.d)]++;
   charts.depth.data.datasets[0].data = depthCounts;
@@ -355,7 +349,6 @@ function update() {
     state.depth === null || state.depth === i ? c : c + "59");
   charts.depth.update();
 
-  // Kedalaman terhadap magnitudo
   const scatterData = [[], [], []];
   for (const e of events) {
     scatterData[depthCategory(e.d)].push({
@@ -365,7 +358,6 @@ function update() {
   scatterData.forEach((arr, i) => (charts.scatter.data.datasets[i].data = arr));
   charts.scatter.update();
 
-  // Tabel sepuluh terbesar
   const top = [...events].sort((a, b) => b.m - a.m || a.ts - b.ts).slice(0, 10);
   const tbody = document.querySelector("#table-top tbody");
   tbody.innerHTML = top.map((e, i) => `
