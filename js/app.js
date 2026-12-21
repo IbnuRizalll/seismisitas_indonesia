@@ -28,6 +28,7 @@ Chart.defaults.plugins.tooltip.displayColors = false;
 
 const state = { year: "all", minMag: 4.5, region: null, depth: null, range: null };
 let trendKeys = [];
+let currentStrongest = null;
 let dragSel = null;
 let ALL = [];
 let COAST = { indonesia: [], tetangga: [] };
@@ -150,6 +151,42 @@ const barLabelPlugin = {
   },
 };
 Chart.register(barLabelPlugin);
+
+const strongestPlugin = {
+  id: "strongestLabel",
+  afterDatasetsDraw(chart) {
+    if (chart.canvas.id !== "chart-map" || !currentStrongest) return;
+    const { ctx, chartArea, scales } = chart;
+    const e = currentStrongest;
+    const x = scales.x.getPixelForValue(e.lon);
+    const y = scales.y.getPixelForValue(e.lat);
+    const text = `Terbesar M${fmtDec(e.m)} · ${formatDate(e.t)}`;
+    ctx.save();
+    ctx.font = "600 12.5px 'Open Sans', Arial, sans-serif";
+    const w = ctx.measureText(text).width + 14;
+    let lx = x + 14;
+    if (lx + w > chartArea.right) lx = x - w - 14;
+    let ly = y - 34;
+    if (ly < chartArea.top + 4) ly = y + 16;
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(lx + (lx > x ? 0 : w), ly + 11);
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = COLORS.rule || "#d7dee8";
+    ctx.beginPath();
+    ctx.rect(lx, ly, w, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = COLORS.ink;
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, lx + 7, ly + 12);
+    ctx.restore();
+  },
+};
+Chart.register(strongestPlugin);
 
 function showDetail(e) {
   const panel = document.getElementById("detail-panel");
@@ -382,6 +419,7 @@ function update() {
     `rata-rata ${fmtDec(total / monthCount)} kejadian per bulan`;
 
   const strongest = events.reduce((a, e) => (!a || e.m > a.m ? e : a), null);
+  currentStrongest = strongest;
   document.getElementById("kpi-max").textContent = strongest ? `M${fmtDec(strongest.m)}` : "–";
   document.getElementById("kpi-max-note").textContent = strongest
     ? `${strongest.p} · ${formatDate(strongest.t)} · kedalaman ${fmt(Math.round(strongest.d))} km`
@@ -491,6 +529,8 @@ Promise.all([
     btn.addEventListener("click", () => {
       state.year = btn.dataset.year;
       state.range = null;
+      playIdx = monthKeys(state.year).length - 1;
+      syncScrub();
       document.querySelectorAll("#year-buttons button").forEach((b) =>
         b.classList.toggle("active", b === btn));
       update();
@@ -542,8 +582,42 @@ Promise.all([
 
   let playTimer = null;
   let playIdx = 0;
+  let playSpeed = 300;
   const playBtn = document.getElementById("play-btn");
   const playLabel = document.getElementById("play-label");
+  const scrub = document.getElementById("scrub-slider");
+  const scrubMonth = document.getElementById("scrub-month");
+  const monthName = (key) => {
+    const [y, m] = key.split("-").map(Number);
+    return `${MONTHS[m - 1]} ${y}`;
+  };
+  const syncScrub = () => {
+    const keys = monthKeys(state.year);
+    scrub.max = String(keys.length - 1);
+    scrub.value = String(Math.min(playIdx, keys.length - 1));
+    scrubMonth.textContent = monthName(keys[Math.min(playIdx, keys.length - 1)]);
+  };
+  const renderMonth = (idx) => {
+    const keys = monthKeys(state.year);
+    const events = filtered("range");
+    const key = keys[idx];
+    const upTo = events.filter((e) => e.t.slice(0, 7) <= key);
+    const thisMonth = events.filter((e) => e.t.startsWith(key));
+    const mapData = [[], [], []];
+    for (const e of upTo) {
+      const fresh = e.t.startsWith(key);
+      mapData[depthCategory(e.d)].push({
+        x: e.lon, y: e.lat,
+        r: (1.6 + (e.m - 4.5) * 2.2) * (fresh ? 1.7 : 1),
+        place: e.p, mag: e.m, depth: e.d, date: e.t, ev: e,
+      });
+    }
+    mapData.forEach((arr, i) => (charts.map.data.datasets[i].data = arr));
+    charts.map.update("none");
+    playLabel.innerHTML = `<strong>${monthName(key)}</strong> · ${fmt(thisMonth.length)} kejadian bulan ini · total ${fmt(upTo.length)}`;
+    scrub.value = String(idx);
+    scrubMonth.textContent = monthName(key);
+  };
   const stopPlayback = (resetLabel) => {
     clearInterval(playTimer);
     playTimer = null;
@@ -562,33 +636,71 @@ Promise.all([
       playIdx = 0;
       return;
     }
-    const key = keys[playIdx];
-    const upTo = events.filter((e) => e.t.slice(0, 7) <= key);
-    const thisMonth = events.filter((e) => e.t.startsWith(key));
-    const mapData = [[], [], []];
-    for (const e of upTo) {
-      const fresh = e.t.startsWith(key);
-      mapData[depthCategory(e.d)].push({
-        x: e.lon, y: e.lat,
-        r: (1.6 + (e.m - 4.5) * 2.2) * (fresh ? 1.7 : 1),
-        place: e.p, mag: e.m, depth: e.d, date: e.t, ev: e,
-      });
-    }
-    mapData.forEach((arr, i) => (charts.map.data.datasets[i].data = arr));
-    charts.map.update("none");
-    const [y, m] = key.split("-").map(Number);
-    playLabel.innerHTML = `<strong>${MONTHS[m - 1]} ${y}</strong> · ${fmt(thisMonth.length)} kejadian bulan ini · total ${fmt(upTo.length)}`;
+    renderMonth(playIdx);
     playIdx++;
   };
   playBtn.addEventListener("click", () => {
     if (playTimer) {
       stopPlayback(true);
       playIdx = 0;
+      syncScrub();
       return;
     }
+    if (playIdx >= monthKeys(state.year).length) playIdx = 0;
     playBtn.textContent = "Berhenti";
     playStep();
-    playTimer = setInterval(playStep, 300);
+    playTimer = setInterval(playStep, playSpeed);
+  });
+  document.querySelectorAll("#speed-buttons button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playSpeed = parseInt(btn.dataset.speed, 10);
+      document.querySelectorAll("#speed-buttons button").forEach((b) =>
+        b.classList.toggle("active", b === btn));
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = setInterval(playStep, playSpeed);
+      }
+    });
+  });
+  scrub.addEventListener("input", () => {
+    clearInterval(playTimer);
+    playTimer = null;
+    playBtn.textContent = "Putar ulang waktu";
+    playIdx = parseInt(scrub.value, 10);
+    renderMonth(playIdx);
+    playIdx++;
+  });
+  playIdx = monthKeys(state.year).length - 1;
+  syncScrub();
+
+  document.getElementById("download-csv").addEventListener("click", () => {
+    const rows = [["tanggal", "magnitudo", "kedalaman_km", "lintang", "bujur", "wilayah", "lokasi", "potensi_tsunami", "id_usgs"]];
+    for (const e of filtered()) {
+      rows.push([e.t, String(e.m).replace(".", ","), String(e.d).replace(".", ","),
+        String(e.lat).replace(".", ","), String(e.lon).replace(".", ","),
+        e.r, `"${e.p.replace(/"/g, '""')}"`, e.tsu ? "ya" : "tidak", e.id]);
+    }
+    const blob = new Blob(["\ufeff" + rows.map((r) => r.join(";")).join("\n")],
+      { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "data_gempa_terfilter.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById("download-map").addEventListener("click", () => {
+    const src = charts.map.canvas;
+    const out = document.createElement("canvas");
+    out.width = src.width;
+    out.height = src.height;
+    const ctx = out.getContext("2d");
+    ctx.fillStyle = "#fbfcfe";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(src, 0, 0);
+    const a = document.createElement("a");
+    a.href = out.toDataURL("image/png");
+    a.download = "peta_episenter_gempa.png";
+    a.click();
   });
 
   let sliderTimer;
