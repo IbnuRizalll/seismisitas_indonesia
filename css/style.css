@@ -440,7 +440,6 @@ td.mag--strong { color: var(--red); }
   position: relative;
   margin-top: 14px;
   border: 1px solid var(--rule);
-  border-left: 4px solid var(--primary);
   background: var(--paper-deep);
   padding: 14px 18px 12px;
 }
