@@ -673,36 +673,6 @@ Promise.all([
   playIdx = monthKeys(state.year).length - 1;
   syncScrub();
 
-  document.getElementById("download-csv").addEventListener("click", () => {
-    const rows = [["tanggal", "magnitudo", "kedalaman_km", "lintang", "bujur", "wilayah", "lokasi", "potensi_tsunami", "id_usgs"]];
-    for (const e of filtered()) {
-      rows.push([e.t, String(e.m).replace(".", ","), String(e.d).replace(".", ","),
-        String(e.lat).replace(".", ","), String(e.lon).replace(".", ","),
-        e.r, `"${e.p.replace(/"/g, '""')}"`, e.tsu ? "ya" : "tidak", e.id]);
-    }
-    const blob = new Blob(["\ufeff" + rows.map((r) => r.join(";")).join("\n")],
-      { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "data_gempa_terfilter.csv";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  });
-  document.getElementById("download-map").addEventListener("click", () => {
-    const src = charts.map.canvas;
-    const out = document.createElement("canvas");
-    out.width = src.width;
-    out.height = src.height;
-    const ctx = out.getContext("2d");
-    ctx.fillStyle = "#fbfcfe";
-    ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(src, 0, 0);
-    const a = document.createElement("a");
-    a.href = out.toDataURL("image/png");
-    a.download = "peta_episenter_gempa.png";
-    a.click();
-  });
-
   let sliderTimer;
   document.getElementById("mag-slider").addEventListener("input", (evt) => {
     state.minMag = parseFloat(evt.target.value);
