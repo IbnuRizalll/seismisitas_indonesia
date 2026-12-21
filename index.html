@@ -88,12 +88,9 @@
         <button type="button" data-speed="300" class="active">Biasa</button>
         <button type="button" data-speed="120">Cepat</button>
       </div>
-      <span class="playback-label" id="play-label">Lihat gempa muncul bulan demi bulan, dari 2021 sampai 2025.</span>
-    </div>
-    <div class="scrub">
-      <label for="scrub-slider">Geser waktu</label>
-      <input type="range" id="scrub-slider" min="0" max="59" step="1" value="59">
+      <input type="range" id="scrub-slider" min="0" max="59" step="1" value="59" aria-label="Geser waktu">
       <span class="scrub-month" id="scrub-month">Des 2025</span>
+      <span class="playback-label" id="play-label">Lihat gempa muncul bulan demi bulan, dari 2021 sampai 2025.</span>
     </div>
     <div class="chart-box chart-box--map">
       <canvas id="chart-map"></canvas>

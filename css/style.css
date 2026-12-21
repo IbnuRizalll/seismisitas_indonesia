@@ -418,9 +418,16 @@ td.mag--strong { color: var(--red); }
 .playback {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px 14px;
   flex-wrap: wrap;
   margin: 4px 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  background: var(--paper-deep);
+}
+.playback input[type="range"] {
+  flex: 1 1 180px;
+  accent-color: var(--primary);
 }
 .playback button {
   font: inherit;
@@ -470,16 +477,8 @@ td.mag--strong { color: var(--red); }
 #chart-trend { cursor: crosshair; touch-action: pan-y; }
 
 .segmented--small button { padding: 6px 10px; font-size: 13px; }
-.scrub {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 2px 0 12px;
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-.scrub input[type="range"] { flex: 1; accent-color: var(--primary); }
-.scrub-month { font-weight: 600; color: var(--ink); min-width: 74px; }
+.scrub-month { font-weight: 600; color: var(--ink); font-size: 14px; min-width: 74px; }
+.playback-label { flex-basis: 100%; }
 .download-row {
   display: flex;
   gap: 10px;
@@ -498,3 +497,8 @@ td.mag--strong { color: var(--red); }
   cursor: pointer;
 }
 .download-row button:hover { background: rgba(20, 80, 140, 0.07); }
+@media (max-width: 560px) {
+  .playback .segmented { width: auto; }
+  .playback .segmented button { flex: none; padding: 7px 12px; }
+  .playback { padding: 10px 12px; }
+}
