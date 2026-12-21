@@ -502,3 +502,5 @@ td.mag--strong { color: var(--red); }
   .playback .segmented button { flex: none; padding: 7px 12px; }
   .playback { padding: 10px 12px; }
 }
+
+.byline a { color: var(--primary); }
