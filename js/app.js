@@ -623,7 +623,7 @@ Promise.all([
     playTimer = null;
     playBtn.textContent = "Putar ulang waktu";
     if (resetLabel) {
-      playLabel.textContent = "Lihat gempa muncul bulan demi bulan, dari 2021 sampai 2025.";
+      playLabel.textContent = "";
       update();
     }
   };
@@ -632,7 +632,7 @@ Promise.all([
     const events = filtered("range");
     if (playIdx >= keys.length) {
       stopPlayback(false);
-      playLabel.innerHTML = `Selesai. Total <strong>${fmt(events.length)} kejadian</strong> sampai ${keys[keys.length - 1].slice(0, 4)}. Klik putar untuk mengulang.`;
+      playLabel.innerHTML = `Total <strong>${fmt(events.length)} kejadian</strong> sampai ${keys[keys.length - 1].slice(0, 4)}.`;
       playIdx = 0;
       return;
     }
