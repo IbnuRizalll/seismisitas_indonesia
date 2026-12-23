@@ -486,3 +486,41 @@ td.mag--strong { color: var(--red); }
 }
 
 .byline a { color: var(--primary); }
+body { background: #eef2f6; }
+.wrap { width: min(1680px, 94vw); max-width: none; }
+.masthead { border-bottom: none; }
+h1 { font-size: clamp(30px, 4.5vw, 52px); color: #1e293b; }
+.lede { font-size: clamp(15px, 1.6vw, 18px); max-width: 62ch; }
+.byline { border: none; }
+.controls { background: #ffffff; border: none; border-radius: 16px; box-shadow: 0 10px 28px rgba(30,41,59,.10); padding: 14px 18px; }
+.segmented { border: none; background: #e2e8f0; border-radius: 999px; padding: 3px; }
+.segmented button { border: none; border-radius: 999px; }
+.segmented button.active { background: #14508c; color: #ffffff; }
+.figures { border: none; gap: 14px; }
+.figure { background: #ffffff; border: none; border-radius: 16px; box-shadow: 0 8px 22px rgba(30,41,59,.08); padding: 16px; }
+.section, .site-footer { background: #ffffff; border: none; border-radius: 18px; box-shadow: 0 10px 28px rgba(30,41,59,.09); padding: clamp(16px, 2.4vw, 28px); margin-top: 18px; }
+.section-head { border: none; }
+h2 { font-size: clamp(19px, 2vw, 24px); color: #1e293b; }
+.section-intro { color: #64748b; margin: 4px 0 12px; }
+.chart-box { height: clamp(300px, 42vh, 460px); }
+.chart-box--map { height: clamp(340px, 56vh, 600px); }
+.table-scroll { overflow: auto; max-height: 70vh; border-radius: 12px; }
+#table-top thead th { position: sticky; top: 0; background: #1e293b; color: #ffffff; }
+.legenda { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; margin-right: 10px; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.detail-panel { border: none; background: #f1f5f9; border-radius: 14px; }
+#play-btn { background: #facc15; color: #1e293b; border: none; border-radius: 999px; font-weight: 700; padding: 8px 16px; }
+@media (max-width: 640px) {
+  .wrap { width: 94vw; }
+  .controls { top: 6px; padding: 10px 12px; }
+  .segmented { overflow-x: auto; scrollbar-width: none; }
+  .segmented::-webkit-scrollbar { display: none; }
+  .chart-box { overflow-x: auto; overflow-y: hidden; }
+  .chart-box canvas { min-width: 620px; }
+  .chart-box--map canvas { min-width: 0; }
+  h2 { font-size: 19px; }
+}
+@media (max-width: 380px) { h2 { font-size: 17px; } }
+.section, .grid-unequal > *, .chart-box { min-width: 0; }
+@media (max-width: 640px) { .chart-box { max-width: 100%; } }
