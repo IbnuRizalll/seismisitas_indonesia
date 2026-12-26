@@ -55,6 +55,29 @@ function filtered(except) {
   });
 }
 
+function downloadCsv(events, filename) {
+  const esc = (v) => {
+    const s = String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = ["tanggal,waktu_utc,magnitudo,kedalaman_km,lintang,bujur,wilayah,lokasi_usgs,potensi_tsunami,id_usgs"];
+  for (const e of events) {
+    const dt = new Date(e.ts);
+    const waktu = [dt.getUTCHours(), dt.getUTCMinutes(), dt.getUTCSeconds()]
+      .map((n) => String(n).padStart(2, "0")).join(":");
+    lines.push([e.t, waktu, e.m, e.d, e.lat, e.lon, e.r, e.p, e.tsu, e.id].map(esc).join(","));
+  }
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 function monthKeys(year) {
   const keys = [];
   const years = year === "all" ? [2021, 2022, 2023, 2024, 2025] : [parseInt(year, 10)];
@@ -531,6 +554,14 @@ Promise.all([
   COAST = coast;
   buildCharts();
   update();
+
+  const downloadBtn = document.getElementById("download-csv");
+  downloadBtn.disabled = false;
+  downloadBtn.addEventListener("click", () => downloadCsv(filtered(), "gempa-terfilter.csv"));
+  document.getElementById("download-dataset").addEventListener("click", (evt) => {
+    evt.preventDefault();
+    downloadCsv(ALL, "dataset.csv");
+  });
 
   document.querySelectorAll("#year-buttons button").forEach((btn) => {
     btn.addEventListener("click", () => {

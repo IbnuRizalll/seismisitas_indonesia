@@ -3,7 +3,7 @@
 Dashboard satu halaman untuk tugas proyek mata kuliah Visualisasi Data (CAK4XBB3), Telkom University Purwokerto. Isinya data gempa bumi magnitudo 4,5 ke atas di Indonesia dari 1 Januari 2021 sampai 20 Desember 2025, totalnya 3.691 kejadian.
 
 Pembuat: Ibnu Rizal Mutaqim (2311102067)
-Link deployment: https://dashboard-gempa-indonesia-five.vercel.app/
+Link deployment: https://visdat.ibnurizal.my.id/
 
 ![Tampilan dashboard](screenshots/desktop-top.png)
 
