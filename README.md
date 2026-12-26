@@ -29,7 +29,7 @@ Wilayahnya saya kelompokkan sendiri dari koordinat episenter pakai zona geografi
 
 Semua grafik dibuat pakai [Chart.js](https://www.chartjs.org/) versi 4.4.7, file-nya disertakan langsung di folder `js/` supaya dashboard tetap jalan walaupun tidak bisa mengakses CDN. Garis seismogram di header dibuat dari jumlah gempa per bulan; lonjakan tertingginya Januari 2023 dengan 156 kejadian.
 
-Peta episenter. Tiap gempa digambar sebagai titik di koordinat episenternya pada peta Indonesia bergaris pantai Natural Earth. Ukuran titik mengikuti magnitudo, warnanya kategori kedalaman. Titik bisa diklik untuk melihat rincian dan tautan ke katalog USGS, dan ada tombol putar ulang waktu untuk melihat titiknya muncul bulan demi bulan dari 2021 sampai 2025.
+Peta episenter. Tiap gempa digambar sebagai titik di koordinat episenternya pada peta Leaflet dengan tile OpenStreetMap dari CARTO, bisa digeser dan di-zoom. Ukuran titik mengikuti magnitudo, warnanya kategori kedalaman. Titik bisa diklik untuk melihat rincian dan tautan ke katalog USGS, dan ada tombol putar ulang waktu untuk melihat titiknya muncul bulan demi bulan dari 2021 sampai 2025.
 
 Tren jumlah gempa per bulan (line chart). Garis terakota jumlah kejadian tiap bulan selama 60 bulan, garis arang putus-putus magnitudo terbesar di bulan yang sama. Paling tinggi Januari 2023 karena gempa susulan M7,6 Tanimbar. Grafiknya bisa diseret untuk memilih rentang bulan.
 
@@ -46,7 +46,7 @@ Filter tahun dan magnitudo minimum ada di bar yang selalu terlihat saat halaman 
 ## Teknologi
 
 - HTML, CSS, JavaScript biasa tanpa framework
-- Chart.js 4.4.7 untuk grafiknya
+- Chart.js 4.4.7 untuk grafiknya, Leaflet untuk petanya (tile OpenStreetMap/CARTO)
 - Python untuk mengolah data dari USGS menjadi `data/events.json`
 - GitHub untuk menyimpan source code, Vercel untuk deployment
 

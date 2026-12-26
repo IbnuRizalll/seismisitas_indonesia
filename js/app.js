@@ -29,6 +29,43 @@ Chart.defaults.plugins.tooltip.displayColors = false;
 const state = { year: "all", minMag: 4.5, region: null, depth: null, range: null };
 let trendKeys = [];
 let currentStrongest = null;
+let leafletMap = null;
+let mapLayer = null;
+let highlightMarker = null;
+
+function initMap() {
+  leafletMap = L.map("map", { renderer: L.canvas(), zoomControl: false, attributionControl: true });
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: "abcd", maxZoom: 12,
+  }).addTo(leafletMap);
+  leafletMap.fitBounds([[-12, 95], [7, 141]]);
+  mapLayer = L.layerGroup().addTo(leafletMap);
+}
+
+function renderMap(events, freshKey = null) {
+  if (!leafletMap) return;
+  mapLayer.clearLayers();
+  highlightMarker = null;
+  for (const e of events) {
+    const fresh = freshKey && e.t.startsWith(freshKey);
+    const marker = L.circleMarker([e.lat, e.lon], {
+      radius: (1.6 + (e.m - 4.5) * 2.2) * (fresh ? 1.7 : 1),
+      color: DEPTH_COLORS[depthCategory(e.d)], weight: 0.6,
+      fillColor: DEPTH_COLORS[depthCategory(e.d)], fillOpacity: 0.7,
+    });
+    marker.bindTooltip(`${e.p}<br>M${fmtDec(e.m)} · kedalaman ${fmt(Math.round(e.d))} km · ${formatDate(e.t)}`);
+    marker.on("click", () => showDetail(e));
+    marker.addTo(mapLayer);
+  }
+  if (!freshKey && currentStrongest) {
+    const e = currentStrongest;
+    L.circleMarker([e.lat, e.lon], { radius: 3, color: COLORS.ink, weight: 1, fillOpacity: 0 })
+      .bindTooltip(`Terbesar M${fmtDec(e.m)} · ${formatDate(e.t)}`,
+        { permanent: true, direction: "top", offset: [0, -10], className: "strongest-label" })
+      .addTo(mapLayer);
+  }
+}
 let dragSel = null;
 let ALL = [];
 let COAST = { indonesia: [], tetangga: [] };
@@ -96,37 +133,6 @@ function formatCoord(lat, lon) {
   return `${fmtDec(Math.abs(lat), 2)}° ${lat < 0 ? "LS" : "LU"}, ${fmtDec(Math.abs(lon), 2)}° BT`;
 }
 
-const coastlinePlugin = {
-  id: "coastline",
-  beforeDatasetsDraw(chart) {
-    if (chart.canvas.id !== "chart-map") return;
-    const { ctx, chartArea, scales } = chart;
-    const drawRings = (rings, fill, stroke) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(chartArea.left, chartArea.top, chartArea.width, chartArea.height);
-      ctx.clip();
-      for (const ring of rings) {
-        ctx.beginPath();
-        ring.forEach(([lon, lat], i) => {
-          const x = scales.x.getPixelForValue(lon);
-          const y = scales.y.getPixelForValue(lat);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.closePath();
-        ctx.fillStyle = fill;
-        ctx.fill();
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-      }
-      ctx.restore();
-    };
-    drawRings(COAST.tetangga, "#f0e9db", "#cbbc9e");
-    drawRings(COAST.indonesia, "#e6d9bd", "#a68f66");
-  },
-};
-Chart.register(coastlinePlugin);
 
 const rangePlugin = {
   id: "rangeSel",
@@ -175,41 +181,6 @@ const barLabelPlugin = {
 };
 Chart.register(barLabelPlugin);
 
-const strongestPlugin = {
-  id: "strongestLabel",
-  afterDatasetsDraw(chart) {
-    if (chart.canvas.id !== "chart-map" || !currentStrongest) return;
-    const { ctx, chartArea, scales } = chart;
-    const e = currentStrongest;
-    const x = scales.x.getPixelForValue(e.lon);
-    const y = scales.y.getPixelForValue(e.lat);
-    const text = `Terbesar M${fmtDec(e.m)} · ${formatDate(e.t)}`;
-    ctx.save();
-    ctx.font = "600 12.5px 'Open Sans', Arial, sans-serif";
-    const w = ctx.measureText(text).width + 14;
-    let lx = x + 14;
-    if (lx + w > chartArea.right) lx = x - w - 14;
-    let ly = y - 34;
-    if (ly < chartArea.top + 4) ly = y + 16;
-    ctx.strokeStyle = COLORS.ink;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(lx + (lx > x ? 0 : w), ly + 11);
-    ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = COLORS.rule || "#d7dee8";
-    ctx.beginPath();
-    ctx.rect(lx, ly, w, 22);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = COLORS.ink;
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, lx + 7, ly + 12);
-    ctx.restore();
-  },
-};
-Chart.register(strongestPlugin);
 
 function showDetail(e) {
   const panel = document.getElementById("detail-panel");
@@ -228,45 +199,16 @@ function showDetail(e) {
   document.getElementById("detail-usgs").href =
     `https://earthquake.usgs.gov/earthquakes/eventpage/${e.id}/executive`;
   panel.hidden = false;
-  charts.map.data.datasets[3].data = [{ x: e.lon, y: e.lat, r: 15, place: e.p, mag: e.m, depth: e.d, date: e.t }];
-  charts.map.update();
+  if (leafletMap) {
+    if (highlightMarker) highlightMarker.remove();
+    highlightMarker = L.circleMarker([e.lat, e.lon], {
+      radius: 14, color: COLORS.ink, weight: 2, fillOpacity: 0,
+    }).addTo(leafletMap);
+  }
 }
 
 function buildCharts() {
-  charts.map = new Chart(document.getElementById("chart-map"), {
-    type: "bubble",
-    data: { datasets: [
-      ...DEPTH_LABELS.map((label, i) => ({
-        label, data: [], backgroundColor: DEPTH_COLORS[i] + "b3",
-        borderColor: DEPTH_COLORS[i], borderWidth: 0.6,
-      })),
-      { label: "Sorotan", data: [], backgroundColor: "transparent",
-        borderColor: COLORS.ink, borderWidth: 2 },
-    ] },
-    options: {
-      responsive: true, maintainAspectRatio: false, animation: false,
-      onClick: (evt, elements) => {
-        const hit = elements.find((el) => el.datasetIndex < 3);
-        if (hit) showDetail(charts.map.data.datasets[hit.datasetIndex].data[hit.index].ev);
-      },
-      onHover: (evt, elements) => {
-        evt.native.target.style.cursor = elements.length ? "pointer" : "default";
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: {
-          title: (items) => items[0].raw.place,
-          label: (c) => `M${fmtDec(c.raw.mag)} · kedalaman ${fmt(Math.round(c.raw.depth))} km · ${formatDate(c.raw.date)}`,
-        } },
-      },
-      scales: {
-        x: { min: 95, max: 141, title: { display: true, text: "Bujur timur" },
-             ticks: { stepSize: window.innerWidth < 640 ? 20 : 10, callback: (v) => (window.innerWidth < 640 && v < 100 ? "" : `${v}° BT`) } },
-        y: { min: -12, max: 7, title: { display: true, text: "Lintang" },
-             ticks: { stepSize: 5, callback: (v) => (v === 0 ? "0°" : `${Math.abs(v)}° ${v < 0 ? "LS" : "LU"}`) } },
-      },
-    },
-  });
+  initMap();
 
   charts.trend = new Chart(document.getElementById("chart-trend"), {
     type: "line",
@@ -458,15 +400,7 @@ function update() {
   void summary.offsetWidth;
   summary.classList.add("pulse");
 
-  const mapData = [[], [], []];
-  for (const e of events) {
-    mapData[depthCategory(e.d)].push({
-      x: e.lon, y: e.lat, r: 1.6 + (e.m - 4.5) * 2.2,
-      place: e.p, mag: e.m, depth: e.d, date: e.t, ev: e,
-    });
-  }
-  mapData.forEach((arr, i) => (charts.map.data.datasets[i].data = arr));
-  charts.map.update();
+  renderMap(events);
 
   const keys = monthKeys(state.year);
   trendKeys = keys;
@@ -529,12 +463,8 @@ function update() {
   });
 }
 
-Promise.all([
-  fetch("data/events.json").then((r) => r.json()),
-  fetch("data/coastline.json").then((r) => r.json()),
-]).then(([events, coast]) => {
+fetch("data/events.json").then((r) => r.json()).then((events) => {
   ALL = events;
-  COAST = coast;
   buildCharts();
   update();
 
@@ -560,8 +490,7 @@ Promise.all([
 
   document.getElementById("detail-close").addEventListener("click", () => {
     document.getElementById("detail-panel").hidden = true;
-    charts.map.data.datasets[3].data = [];
-    charts.map.update();
+    if (highlightMarker) { highlightMarker.remove(); highlightMarker = null; }
   });
 
   const trendCanvas = document.getElementById("chart-trend");
@@ -624,17 +553,7 @@ Promise.all([
     const key = keys[idx];
     const upTo = events.filter((e) => e.t.slice(0, 7) <= key);
     const thisMonth = events.filter((e) => e.t.startsWith(key));
-    const mapData = [[], [], []];
-    for (const e of upTo) {
-      const fresh = e.t.startsWith(key);
-      mapData[depthCategory(e.d)].push({
-        x: e.lon, y: e.lat,
-        r: (1.6 + (e.m - 4.5) * 2.2) * (fresh ? 1.7 : 1),
-        place: e.p, mag: e.m, depth: e.d, date: e.t, ev: e,
-      });
-    }
-    mapData.forEach((arr, i) => (charts.map.data.datasets[i].data = arr));
-    charts.map.update("none");
+    renderMap(upTo, key);
     playLabel.innerHTML = `<strong>${monthName(key)}</strong> · ${fmt(thisMonth.length)} kejadian bulan ini · total ${fmt(upTo.length)}`;
     scrub.value = String(idx);
     scrubMonth.textContent = monthName(key);
