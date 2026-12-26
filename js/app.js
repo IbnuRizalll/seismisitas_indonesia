@@ -5,13 +5,13 @@ const fmt = (n) => n.toLocaleString("id-ID");
 const fmtDec = (n, d = 1) => n.toFixed(d).replace(".", ",");
 
 const COLORS = {
-  ink: "#16283c",
-  muted: "#6b7c8f",
-  grid: "rgba(22,40,60,0.09)",
-  red: "#c0271b",
-  orange: "#e07b1f",
-  blue: "#2e6da4",
-  primary: "#14508c",
+  ink: "#26221f",
+  muted: "#8a7d6b",
+  grid: "rgba(38,34,31,0.09)",
+  red: "#c73e1d",
+  orange: "#e08a2e",
+  blue: "#6b7c5e",
+  primary: "#b5502a",
 };
 const DEPTH_LABELS = ["Dangkal (< 60 km)", "Menengah (60–300 km)", "Dalam (> 300 km)"];
 const DEPTH_COLORS = [COLORS.red, COLORS.orange, COLORS.blue];
@@ -20,9 +20,9 @@ Chart.defaults.font.family = "'Open Sans', Arial, sans-serif";
 Chart.defaults.font.size = 12.5;
 Chart.defaults.color = COLORS.muted;
 Chart.defaults.borderColor = COLORS.grid;
-Chart.defaults.plugins.tooltip.backgroundColor = "#14365c";
-Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
-Chart.defaults.plugins.tooltip.bodyColor = "#d7e3f0";
+Chart.defaults.plugins.tooltip.backgroundColor = "#26221f";
+Chart.defaults.plugins.tooltip.titleColor = "#f4efe8";
+Chart.defaults.plugins.tooltip.bodyColor = "#d8cdbd";
 Chart.defaults.plugins.tooltip.padding = 10;
 Chart.defaults.plugins.tooltip.displayColors = false;
 
@@ -122,8 +122,8 @@ const coastlinePlugin = {
       }
       ctx.restore();
     };
-    drawRings(COAST.tetangga, "#eef2f7", "#c3d0de");
-    drawRings(COAST.indonesia, "#e0eaf4", "#8fa9c4");
+    drawRings(COAST.tetangga, "#f0e9db", "#cbbc9e");
+    drawRings(COAST.indonesia, "#e6d9bd", "#a68f66");
   },
 };
 Chart.register(coastlinePlugin);
@@ -135,7 +135,7 @@ const rangePlugin = {
     const { ctx, chartArea, scales } = chart;
     const draw = (x0, x1) => {
       ctx.save();
-      ctx.fillStyle = "rgba(20,80,140,0.13)";
+      ctx.fillStyle = "rgba(181,80,42,0.13)";
       ctx.fillRect(Math.min(x0, x1), chartArea.top, Math.abs(x1 - x0), chartArea.height);
       ctx.strokeStyle = COLORS.primary;
       ctx.lineWidth = 1;
@@ -274,10 +274,10 @@ function buildCharts() {
       { label: "Jumlah kejadian", data: [], borderColor: COLORS.primary,
         backgroundColor: (context) => {
           const { ctx, chartArea } = context.chart;
-          if (!chartArea) return "rgba(20,80,140,0.10)";
+          if (!chartArea) return "rgba(181,80,42,0.10)";
           const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          grad.addColorStop(0, "rgba(20,80,140,0.28)");
-          grad.addColorStop(1, "rgba(20,80,140,0.02)");
+          grad.addColorStop(0, "rgba(181,80,42,0.28)");
+          grad.addColorStop(1, "rgba(181,80,42,0.02)");
           return grad;
         }, fill: true, tension: 0.25,
         borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y" },
@@ -327,7 +327,7 @@ function buildCharts() {
   charts.depth = new Chart(document.getElementById("chart-depth"), {
     type: "pie",
     data: { labels: DEPTH_LABELS, datasets: [{ data: [],
-      backgroundColor: DEPTH_COLORS, borderColor: "#fbfcfe", borderWidth: 2 }] },
+      backgroundColor: DEPTH_COLORS, borderColor: "#fffdf8", borderWidth: 2 }] },
     options: {
       responsive: true, maintainAspectRatio: false,
       onClick: (evt, elements) => {
@@ -442,28 +442,13 @@ function update() {
     `Menampilkan ${fmt(total)} dari ${fmt(ALL.length)} kejadian`;
   renderChips();
 
-  countUp(document.getElementById("kpi-total"), kpiShown.total, total);
-  kpiShown.total = total;
-  const monthCount = state.year === "all" ? 60 : 12;
-  document.getElementById("kpi-total-note").textContent =
-    `rata-rata ${fmtDec(total / monthCount)} kejadian per bulan`;
 
   const strongest = events.reduce((a, e) => (!a || e.m > a.m ? e : a), null);
   currentStrongest = strongest;
-  document.getElementById("kpi-max").textContent = strongest ? `M${fmtDec(strongest.m)}` : "–";
-  document.getElementById("kpi-max-note").textContent = strongest
-    ? `${strongest.p} · ${formatDate(strongest.t)} · kedalaman ${fmt(Math.round(strongest.d))} km`
-    : "tidak ada kejadian pada filter ini";
 
   const strong = events.filter((e) => e.m >= 6).length;
-  countUp(document.getElementById("kpi-strong"), kpiShown.strong, strong);
-  kpiShown.strong = strong;
-  document.getElementById("kpi-strong-note").textContent = total
-    ? `${fmtDec((strong / total) * 100)}% dari kejadian yang ditampilkan`
-    : "–";
 
   const shallow = events.filter((e) => e.d < 60).length;
-  document.getElementById("kpi-shallow").textContent = total ? `${fmtDec((shallow / total) * 100)}%` : "–";
   document.getElementById("sum-total").textContent = fmt(total);
   document.getElementById("sum-max").textContent = strongest ? `M${fmtDec(strongest.m)}` : "–";
   document.getElementById("sum-strong").textContent = fmt(strong);
@@ -472,8 +457,6 @@ function update() {
   summary.classList.remove("pulse");
   void summary.offsetWidth;
   summary.classList.add("pulse");
-  document.getElementById("kpi-shallow-note").textContent =
-    `${fmt(shallow)} dari ${fmt(total)} kejadian berkedalaman di bawah 60 km`;
 
   const mapData = [[], [], []];
   for (const e of events) {
@@ -505,7 +488,7 @@ function update() {
   charts.region.data.labels = regionRows.map((r) => r[0]);
   charts.region.data.datasets[0].data = regionRows.map((r) => r[1]);
   charts.region.data.datasets[0].backgroundColor = regionRows.map((r) =>
-    !state.region ? COLORS.primary : r[0] === state.region ? COLORS.red : "rgba(20,80,140,0.35)");
+    !state.region ? COLORS.primary : r[0] === state.region ? COLORS.red : "rgba(74,66,56,0.35)");
   charts.region.update();
 
   const depthCounts = [0, 0, 0];
