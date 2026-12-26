@@ -9,7 +9,7 @@ Link deployment: https://visdat.ibnurizal.my.id/
 
 ## Tujuan
 
-Datasetnya saya pilih sendiri sesuai ketentuan tugas. Saya ambil data gempa karena datanya terbuka, jumlahnya cukup banyak, dan ada koordinat episenternya sehingga bisa sekalian ditampilkan di peta. Dari dashboard ini bisa dilihat wilayah mana yang paling sering gempa, jumlahnya naik turun seperti apa tiap bulan, kedalamannya kebanyakan berapa, dan gempa terbesarnya yang mana saja. Semua grafiknya bisa difilter berdasarkan tahun dan magnitudo minimum.
+Datasetnya saya pilih sendiri sesuai ketentuan tugas. Saya ambil data gempa karena datanya terbuka, jumlahnya cukup banyak, dan ada koordinat episenternya sehingga bisa sekalian ditampilkan di peta. Dari dashboard ini bisa dilihat wilayah mana yang paling sering gempa, jumlahnya naik turun seperti apa tiap bulan, kedalamannya kebanyakan berapa, dan gempa terbesarnya yang mana saja. Semua grafiknya bisa difilter, dan data yang sedang terfilter bisa diunduh sebagai CSV.
 
 ## Sumber dan Deskripsi Dataset
 
@@ -27,21 +27,21 @@ Wilayahnya saya kelompokkan sendiri dari koordinat episenter pakai zona geografi
 
 ## Penjelasan Visualisasi
 
-Semua grafik dibuat pakai [Chart.js](https://www.chartjs.org/) versi 4.4.7. File Chart.js-nya saya sertakan langsung di folder `js/` supaya dashboard tetap jalan walaupun tidak bisa mengakses CDN.
+Semua grafik dibuat pakai [Chart.js](https://www.chartjs.org/) versi 4.4.7, file-nya disertakan langsung di folder `js/` supaya dashboard tetap jalan walaupun tidak bisa mengakses CDN. Garis seismogram di header dibuat dari jumlah gempa per bulan; lonjakan tertingginya Januari 2023 dengan 156 kejadian.
 
-Peta episenter. Peta Indonesia dengan garis pantai dari Natural Earth, tiap gempa digambar sebagai titik di koordinat episenternya. Titik yang besar berarti magnitudonya besar, warnanya menunjukkan kategori kedalaman. Dari petanya kelihatan titik-titiknya terkumpul mengikuti jalur gempa, mulai dari selatan Jawa sampai Laut Banda. Kalau titiknya diarahkan kursor atau disentuh, muncul nama lokasi, magnitudo, kedalaman, dan tanggalnya. Titiknya juga bisa diklik untuk membuka rincian gempa itu, lengkap dengan tautan ke halaman kejadiannya di katalog USGS. Di atas peta ada tombol putar ulang waktu, titik gempanya muncul bulan demi bulan dari 2021 sampai 2025. Kecepatannya bisa diatur lambat, biasa, atau cepat, dan ada penggeser waktu untuk berhenti di bulan tertentu. Gempa terbesar pada filter yang aktif diberi label langsung di peta.
+Peta episenter. Tiap gempa digambar sebagai titik di koordinat episenternya pada peta Indonesia bergaris pantai Natural Earth. Ukuran titik mengikuti magnitudo, warnanya kategori kedalaman. Titik bisa diklik untuk melihat rincian dan tautan ke katalog USGS, dan ada tombol putar ulang waktu untuk melihat titiknya muncul bulan demi bulan dari 2021 sampai 2025.
 
-Tren jumlah gempa per bulan (line chart). Jumlah gempa tiap bulan selama 60 bulan, garis merahnya magnitudo terbesar di bulan yang sama. Paling tinggi Januari 2023 dengan 156 kejadian, itu karena banyak gempa susulan setelah gempa M7,6 di Pulau Pulau Tanimbar tanggal 9 Januari 2023. Grafik ini bisa diseret untuk memilih rentang bulan, nanti seluruh dashboard ikut terfilter ke rentang itu.
+Tren jumlah gempa per bulan (line chart). Garis terakota jumlah kejadian tiap bulan selama 60 bulan, garis merah magnitudo terbesar di bulan yang sama. Paling tinggi Januari 2023 karena gempa susulan M7,6 Tanimbar. Grafiknya bisa diseret untuk memilih rentang bulan.
 
-Jumlah gempa per wilayah (bar chart). Perbandingan jumlah gempa antarwilayah. Paling banyak Maluku 852 kejadian dan Laut Banda 668 kejadian, dua wilayah itu saja sudah 41,2% dari total. Kalimantan paling sedikit, cuma 6 kejadian dalam lima tahun. Batangnya bisa diklik untuk memfilter seluruh dashboard ke wilayah itu.
+Jumlah gempa per wilayah (bar chart). Paling banyak Maluku 852 kejadian dan Laut Banda 668 kejadian, bersama 41,2% dari total. Kalimantan paling sedikit, cuma 6 kejadian dalam lima tahun. Batangnya bisa diklik untuk memfilter ke wilayah itu.
 
-Komposisi kedalaman gempa (pie chart). Perbandingan kategori kedalaman. Yang dangkal paling banyak, 2.524 kejadian atau 68,4%. Menengah 1.086 kejadian (29,4%) dan yang dalam cuma 81 kejadian (2,2%). Warnanya merah untuk dangkal, oranye untuk menengah, biru untuk dalam, sama seperti peta gempa pada umumnya. Irisannya bisa diklik untuk memfilter berdasarkan kedalaman.
+Komposisi kedalaman (pie chart). Yang dangkal paling banyak, 2.524 kejadian atau 68,4%. Menengah 1.086 kejadian (29,4%), yang dalam 81 kejadian (2,2%). Warnanya merah untuk dangkal, oranye untuk menengah, hijau lumut untuk dalam. Irisannya bisa diklik untuk memfilter berdasarkan kedalaman.
 
-Kedalaman terhadap magnitudo (bubble chart). Ini grafik tambahan di luar tiga grafik wajib. Satu titik adalah satu kejadian, ukurannya mengikuti magnitudo. Sumbu kedalamannya dibalik supaya gempa dangkal ada di bagian atas.
+Kedalaman terhadap magnitudo (bubble chart). Grafik tambahan di luar tiga grafik wajib. Satu titik satu kejadian, ukurannya mengikuti magnitudo, sumbu kedalamannya dibalik supaya gempa dangkal ada di atas.
 
-Tabel sepuluh gempa terbesar. Isinya tanggal, magnitudo, kedalaman, wilayah, nama lokasi menurut USGS, dan koordinatnya. Barisnya bisa diklik, nanti episenternya disorot di peta.
+Tabel sepuluh gempa terbesar, sesuai filter yang aktif. Barisnya bisa diklik untuk menyorot episenternya di peta.
 
-Di bagian atas ada filter yang selalu terlihat walaupun halaman digulir ke bawah: tombol tahun, slider magnitudo minimum, dan ringkasan hasil filternya. Filter wilayah dan kedalaman didapat dari klik batang atau irisan grafik. Semua filter mengubah angka ringkasan, peta, grafik, dan tabel sekaligus, dan bisa diatur ulang dengan satu klik.
+Filter tahun dan magnitudo minimum ada di bar yang selalu terlihat saat halaman digulir, lengkap dengan ringkasan hasil filternya dan tombol unduh CSV. Filter wilayah, kedalaman, dan rentang bulan didapat dari klik pada grafik. Semua filter mengubah ringkasan, peta, grafik, dan tabel sekaligus.
 
 ## Teknologi
 
