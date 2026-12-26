@@ -31,7 +31,7 @@ Semua grafik dibuat pakai [Chart.js](https://www.chartjs.org/) versi 4.4.7, file
 
 Peta episenter. Tiap gempa digambar sebagai titik di koordinat episenternya pada peta Indonesia bergaris pantai Natural Earth. Ukuran titik mengikuti magnitudo, warnanya kategori kedalaman. Titik bisa diklik untuk melihat rincian dan tautan ke katalog USGS, dan ada tombol putar ulang waktu untuk melihat titiknya muncul bulan demi bulan dari 2021 sampai 2025.
 
-Tren jumlah gempa per bulan (line chart). Garis terakota jumlah kejadian tiap bulan selama 60 bulan, garis merah magnitudo terbesar di bulan yang sama. Paling tinggi Januari 2023 karena gempa susulan M7,6 Tanimbar. Grafiknya bisa diseret untuk memilih rentang bulan.
+Tren jumlah gempa per bulan (line chart). Garis terakota jumlah kejadian tiap bulan selama 60 bulan, garis arang putus-putus magnitudo terbesar di bulan yang sama. Paling tinggi Januari 2023 karena gempa susulan M7,6 Tanimbar. Grafiknya bisa diseret untuk memilih rentang bulan.
 
 Jumlah gempa per wilayah (bar chart). Paling banyak Maluku 852 kejadian dan Laut Banda 668 kejadian, bersama 41,2% dari total. Kalimantan paling sedikit, cuma 6 kejadian dalam lima tahun. Batangnya bisa diklik untuk memfilter ke wilayah itu.
 

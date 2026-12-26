@@ -281,8 +281,8 @@ function buildCharts() {
           return grad;
         }, fill: true, tension: 0.25,
         borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y" },
-      { label: "Magnitudo terbesar bulan itu", data: [], borderColor: COLORS.red,
-        borderWidth: 1.6, tension: 0.25, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y1" },
+      { label: "Magnitudo terbesar bulan itu", data: [], borderColor: COLORS.ink,
+        borderWidth: 1.6, borderDash: [5, 4], tension: 0.25, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y1" },
     ] },
     options: {
       responsive: true, maintainAspectRatio: false,
