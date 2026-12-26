@@ -541,3 +541,8 @@ h2 { font-size: clamp(19px, 2vw, 24px); color: #1e293b; }
 .figures { background: #ffffff; border-radius: 18px; box-shadow: 0 10px 28px rgba(30,41,59,.09); padding: clamp(16px,2.4vw,26px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px,3vw,44px); margin-top: 18px; }
 .figure { background: none; box-shadow: none; border-radius: 0; padding: 0; }
 @media (max-width: 720px) { .figures { grid-template-columns: 1fr 1fr; } }
+.loading-overlay { position: fixed; inset: 0; background: rgba(238,242,246,.55); display: flex; align-items: center; justify-content: center; z-index: 60; }
+.loading-overlay[hidden] { display: none; }
+.loading-spinner { width: 46px; height: 46px; border-radius: 50%; border: 5px solid #bfdbfe; border-top-color: #14508c; animation: putar .7s linear infinite; }
+@keyframes putar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-spinner { animation-duration: 1.6s; } }

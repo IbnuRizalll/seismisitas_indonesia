@@ -403,7 +403,14 @@ function renderChips() {
   });
 }
 
+let loadingTimer = null;
 function update() {
+  const overlay = document.getElementById("loading-overlay");
+  if (overlay) {
+    overlay.hidden = false;
+    clearTimeout(loadingTimer);
+    loadingTimer = setTimeout(() => { overlay.hidden = true; }, 450);
+  }
   const events = filtered();
   const total = events.length;
 
