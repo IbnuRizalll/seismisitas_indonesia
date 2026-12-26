@@ -302,7 +302,7 @@ function buildCharts() {
   charts.region = new Chart(document.getElementById("chart-region"), {
     type: "bar",
     data: { labels: [], datasets: [{ label: "Jumlah kejadian", data: [],
-      backgroundColor: COLORS.primary, maxBarThickness: 26 }] },
+      backgroundColor: "#c98a5e", maxBarThickness: 26 }] },
     options: {
       indexAxis: "y", responsive: true, maintainAspectRatio: false,
       onClick: (evt, elements) => {
@@ -488,7 +488,7 @@ function update() {
   charts.region.data.labels = regionRows.map((r) => r[0]);
   charts.region.data.datasets[0].data = regionRows.map((r) => r[1]);
   charts.region.data.datasets[0].backgroundColor = regionRows.map((r) =>
-    !state.region ? COLORS.primary : r[0] === state.region ? COLORS.red : "rgba(74,66,56,0.35)");
+    !state.region ? "#c98a5e" : r[0] === state.region ? COLORS.red : "rgba(74,66,56,0.35)");
   charts.region.update();
 
   const depthCounts = [0, 0, 0];
