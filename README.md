@@ -5,7 +5,7 @@ Dashboard satu halaman untuk tugas proyek mata kuliah Visualisasi Data (CAK4XBB3
 Pembuat: Ibnu Rizal Mutaqim (2311102067)
 Link deployment: https://visdat.ibnurizal.my.id/
 
-![Tampilan dashboard](screenshots/desktop-top.png)
+![Tampilan dashboard](screenshots/desktop-top.png?v=2)
 
 ## Tujuan
 
