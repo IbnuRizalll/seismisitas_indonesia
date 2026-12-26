@@ -229,7 +229,7 @@ function buildCharts() {
     options: {
       responsive: true, maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
-      plugins: { legend: { align: "start", labels: { usePointStyle: true, boxHeight: 6, padding: 18 } } },
+      plugins: { legend: { align: "start", labels: { usePointStyle: true, pointStyle: "line", boxWidth: 28, boxHeight: 2, padding: 18 } } },
       scales: {
         x: { ticks: { maxTicksLimit: 12, maxRotation: 0 }, grid: { display: false } },
         y: { beginAtZero: true, title: { display: true, text: "Jumlah kejadian" },
