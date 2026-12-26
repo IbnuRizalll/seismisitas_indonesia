@@ -287,7 +287,7 @@ function buildCharts() {
     options: {
       responsive: true, maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
-      plugins: { legend: { labels: { usePointStyle: true, boxHeight: 6 } } },
+      plugins: { legend: { align: "start", labels: { usePointStyle: true, boxHeight: 6, padding: 18 } } },
       scales: {
         x: { ticks: { maxTicksLimit: 12, maxRotation: 0 }, grid: { display: false } },
         y: { beginAtZero: true, title: { display: true, text: "Jumlah kejadian" },
@@ -368,7 +368,7 @@ function buildCharts() {
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       plugins: {
-        legend: { labels: { usePointStyle: true, boxHeight: 6 } },
+        legend: { align: "start", labels: { usePointStyle: true, boxHeight: 6, padding: 18 } },
         tooltip: { callbacks: { label: (c) =>
           ` M${fmtDec(c.raw.x)} · kedalaman ${fmt(Math.round(c.raw.y))} km · ${c.raw.place}` } },
       },
